@@ -53,6 +53,11 @@ Para mostrar cada decisão e todas as células do CYK:
 python main.py analisar --codigo "x = 1;" --passos --tabela --celula 1:4
 ```
 
+`--tabela` mostra o CYK em blocos triangulares: o trecho completo fica no topo,
+os tokens individuais ficam na base e `∅` representa conjunto vazio. Os tipos
+e lexemas aparecem alinhados abaixo dos blocos. Em terminais estreitos, a
+tabela se divide em grupos de colunas, preservando todas as células.
+
 `--celula 1:4` explica quais produções e células menores geraram o trecho do
 primeiro ao quarto token. As células são inclusivas e começam em **1**; o campo
 `position` dos passos descendentes é o índice interno e começa em **0**.

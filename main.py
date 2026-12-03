@@ -7,6 +7,7 @@ import sys
 from minic.service import analyze
 from minic.grammar import REFERENCE, BACKTRACKING, PREDICTIVE, ll1_data, render
 from minic.cnf import language_cnf
+from minic.cyk_display import render_cyk_blocks
 
 ROOT = Path(__file__).resolve().parent
 METHODS = ('preditivo', 'backtracking', 'cyk')
@@ -25,12 +26,9 @@ def print_events(events):
         print(f"{event['step']:04d} {event['action']}: {details}")
 
 
-def print_cyk(result, cell=None):
+def print_cyk(result, cell=None, tokens=None):
     print('\nTABELA CYK - T[i,j] cobre do token i ao j, inclusive (posições iniciam em 1).')
-    if not result['table']:
-        print('Entrada vazia: sem tabela; consultar S0 -> eps.')
-    for c in result['table']:
-        print(f"T[{c['i']},{c['j']}] = {{" + ', '.join(c['symbols']) + '}')
+    print(render_cyk_blocks(result, tokens))
     if cell:
         i, j = cell
         chosen = next((c for c in result['table'] if (c['i'], c['j']) == (i, j)), None)
@@ -101,7 +99,7 @@ def print_analysis(data, steps=False, table=False, cell=None, predictive_table=N
             if result['trace_truncated']:
                 print('Exibição de passos limitada; contagens e decisão usam a execução completa.')
         if result['method'] == 'cyk' and (table or cell):
-            print_cyk(result, cell)
+            print_cyk(result, cell, data['tokens'])
         if result['method'] == 'preditivo':
             if predictive_table:
                 path = export_predictive_table(result, csv_path or DEFAULT_LL1_CSV)
@@ -161,7 +159,7 @@ def main(argv=None):
     source.add_argument('--tokens', help='Tipos de token separados por espaços; use "" para cadeia vazia.')
     a.add_argument('--metodo', choices=(*METHODS, 'todos'), default=None)
     a.add_argument('--passos', action='store_true', help='Mostrar chamadas, escolhas, consumo e retornos.')
-    a.add_argument('--tabela', action='store_true', help='Mostrar todas as células CYK.')
+    a.add_argument('--tabela', action='store_true', help='Mostrar todas as células CYK em blocos triangulares.')
     a.add_argument('--tabela-preditiva', nargs='?', const='completa', choices=('completa',),
                    help='Salvar sempre a tabela LL(1) completa em arquivos/tabela_ll1.csv. Seleciona o preditivo por padrão.')
     a.add_argument('--csv', type=Path, help='Escolher outro caminho para o CSV da tabela LL(1) completa. Seleciona o preditivo por padrão.')
