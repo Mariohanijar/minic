@@ -9,7 +9,8 @@ MAX_TOKENS = 96
 TOKEN_TYPES = {s for bs in PREDICTIVE.values() for b in bs for s in b if s not in PREDICTIVE}
 
 
-def analyze(source='', methods=('preditivo', 'backtracking', 'cyk'), token_types=None, capture_stack=False):
+def analyze(source='', methods=('preditivo', 'backtracking', 'cyk'), token_types=None,
+            capture_stack=False, capture_tree=False, max_tree_nodes=600):
     try:
         if token_types is None:
             tokens = tuple(tokenize(source))
@@ -24,7 +25,8 @@ def analyze(source='', methods=('preditivo', 'backtracking', 'cyk'), token_types
         return dict(source=source, tokens=[t.to_dict() for t in tokens], results=[], agreement=None,
                     limit=f'Limite didático de {MAX_TOKENS} tokens excedido; análise não executada.')
     functions = {'preditivo': lambda: Predictive(tokens, capture_stack=capture_stack).run(),
-                 'backtracking': lambda: Backtracking(tokens).run(),
+                 'backtracking': lambda: Backtracking(tokens, capture_tree=capture_tree,
+                                                       max_tree_nodes=max_tree_nodes).run(),
                  'cyk': lambda: recognize(tokens)}
     results = []
     for method in methods:

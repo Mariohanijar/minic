@@ -74,6 +74,38 @@ python main.py analisar --codigo "x = 1;" --metodo cyk --tabela --celula 1:4
 
 ## 4. Entradas em arquivos e tokens diretos
 
+### Árvore de tentativas do backtracking
+
+Para visualizar nós e ramificações no terminal, com cortes nos caminhos descartados:
+
+```powershell
+python main.py analisar --codigo "x=2;" --metodo backtracking --arvore
+```
+
+`--arvore` sozinho seleciona o backtracking. `[OK]` identifica o caminho completo
+aceito, `[X FALHA]` mostra o token esperado e o encontrado, `[X CORTADO]` marca uma
+alternativa descartada, e `[VOLTOU]` indica consumo desfeito pelo retrocesso.
+Uma produção que teve sucesso local pode ser cortada se a continuação falhar.
+Não há corte de ramos apenas por previsão: os nós registram as tentativas realmente
+executadas. Essa é a árvore de busca, incluindo alternativas, e não apenas a
+árvore sintática da entrada aceita.
+
+Em terminais compatíveis, os caminhos aceitos ficam verdes e os cortes ficam
+vermelhos e riscados. Os marcadores continuam legíveis sem suporte ao efeito.
+Para desativar as cores ou limitar a quantidade de nós exibidos:
+
+```powershell
+python main.py analisar --codigo "x=2" --arvore --sem-cor
+python main.py analisar --codigo "x=2;" --arvore --limite-nos 100
+python main.py analisar --codigo "x=2;" --arvore --json evidencias/arvore.json
+```
+
+O limite padrão é de 600 nós e afeta apenas a visualização. A análise continua e
+avisa quando a árvore é parcial. A árvore também fica no JSON quando solicitada.
+Para mostrar a árvore e executar os outros dois métodos, acrescente `--metodo todos`.
+
+### Arquivos e tipos de token
+
 ```powershell
 python main.py analisar --arquivo exemplos/programa.mc
 python main.py analisar --arquivo exemplos/retrocesso_tardio.mc --metodo backtracking --passos

@@ -8,6 +8,7 @@ from minic.service import analyze
 from minic.grammar import REFERENCE, BACKTRACKING, PREDICTIVE, ll1_data, render
 from minic.cnf import language_cnf
 from minic.cyk_display import render_cyk_blocks
+from minic.search_tree import render_search_tree
 
 ROOT = Path(__file__).resolve().parent
 METHODS = ('preditivo', 'backtracking', 'cyk')
@@ -83,7 +84,8 @@ def print_predictive_stack(result, tokens):
         print('  ' + ' -> '.join(event['stack']))
 
 
-def print_analysis(data, steps=False, table=False, cell=None, predictive_table=None, stack=False, csv_path=None):
+def print_analysis(data, steps=False, table=False, cell=None, predictive_table=None,
+                   stack=False, csv_path=None, tree=False, color=False):
     print('\nENTRADA:', repr(data['source']))
     if data.get('lexical_error'):
         print('ERRO LÉXICO:', data['lexical_error']); return
@@ -94,6 +96,11 @@ def print_analysis(data, steps=False, table=False, cell=None, predictive_table=N
         print(data['limit']); return
     for result in data['results']:
         print(f"\n{result['method'].upper()}: {result['status'].upper()} - {result['message']}")
+        if tree and result['method'] == 'backtracking':
+            print('\nÁRVORE DE BUSCA DO BACKTRACKING (tentativas reais)')
+            print('[OK] caminho aceito; [X CORTADO] alternativa descartada; [VOLTOU] consumo desfeito.')
+            print('Os ramos mostram a busca, incluindo falhas; posições de tokens começam em 0.')
+            print(render_search_tree(result['search_tree'], color=color))
         if steps:
             print_events(result['events'])
             if result['trace_truncated']:
@@ -164,6 +171,9 @@ def main(argv=None):
                    help='Salvar sempre a tabela LL(1) completa em arquivos/tabela_ll1.csv. Seleciona o preditivo por padrão.')
     a.add_argument('--csv', type=Path, help='Escolher outro caminho para o CSV da tabela LL(1) completa. Seleciona o preditivo por padrão.')
     a.add_argument('--pilha', action='store_true', help='Mostrar a pilha real de chamadas do preditivo (base -> topo). Seleciona o preditivo por padrão.')
+    a.add_argument('--arvore', action='store_true', help='Mostrar nós, expansões e caminhos cortados do backtracking. Seleciona backtracking por padrão.')
+    a.add_argument('--limite-nos', type=int, default=600, help='Limitar apenas a exibição da árvore (padrão: 600 nós).')
+    a.add_argument('--sem-cor', action='store_true', help='Mostrar a árvore sem cores nem efeito riscado.')
     a.add_argument('--celula', help='Explicar uma célula CYK, por exemplo 1:4.')
     a.add_argument('--json', type=Path, help='Salvar evidência completa em JSON.')
     t = sub.add_parser('testar', help='Executar os 24 casos e exportar CSV/JSON.')
@@ -184,7 +194,14 @@ def main(argv=None):
             save_json(args.saida / f'{name}.json', data)
         return 0
     args.tabela_preditiva = args.tabela_preditiva or ('completa' if args.csv else None)
-    args.metodo = args.metodo or ('preditivo' if args.tabela_preditiva or args.pilha else 'todos')
+    if args.limite_nos < 1:
+        parser.error('--limite-nos deve ser positivo.')
+    if args.arvore and (args.tabela_preditiva or args.pilha) and args.metodo != 'todos':
+        parser.error('Para combinar a árvore do backtracking e a pilha/tabela preditiva, use --metodo todos.')
+    args.metodo = args.metodo or ('backtracking' if args.arvore else
+                                 'preditivo' if args.tabela_preditiva or args.pilha else 'todos')
+    if args.arvore and args.metodo not in ('todos', 'backtracking'):
+        parser.error('--arvore exige --metodo backtracking ou todos.')
     if (args.tabela_preditiva or args.pilha) and args.metodo not in ('todos', 'preditivo'):
         parser.error('--tabela-preditiva, --csv e --pilha exigem --metodo preditivo ou todos.')
     if args.celula and args.metodo not in ('todos', 'cyk'):
@@ -196,11 +213,14 @@ def main(argv=None):
         code = args.arquivo.read_text(encoding='utf-8-sig') if args.arquivo else args.codigo or ''
         methods = METHODS if args.metodo == 'todos' else (args.metodo,)
         data = analyze(code, methods, args.tokens.split() if args.tokens is not None else None,
-                       capture_stack=args.pilha)
+                       capture_stack=args.pilha, capture_tree=args.arvore,
+                       max_tree_nodes=args.limite_nos)
     except (OSError, UnicodeError, ValueError) as error:
         parser.error(str(error))
     try:
-        print_analysis(data, args.passos, args.tabela, cell, args.tabela_preditiva, args.pilha, args.csv)
+        print_analysis(data, args.passos, args.tabela, cell, args.tabela_preditiva,
+                       args.pilha, args.csv, args.arvore,
+                       color=sys.stdout.isatty() and not args.sem_cor)
     except OSError as error:
         parser.error(f'Não foi possível salvar o CSV LL(1): {error}')
     if args.json:
