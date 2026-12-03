@@ -5,6 +5,7 @@ FIRST/FOLLOW são calculados pela equipe em grammar.py (base teórica: Cornell).
 """
 from .grammar import ll1_data
 from .common import Trace, diagnostic
+import sys
 
 
 class SyntaxFailure(Exception):
@@ -12,27 +13,44 @@ class SyntaxFailure(Exception):
 
 
 class Predictive:
-    def __init__(self, tokens):
+    def __init__(self, tokens, capture_stack=False):
         self.tokens, self.pos, self.trace = tokens, 0, Trace()
         self.table = ll1_data()[2]
+        self.capture_stack = capture_stack
+
+    def record(self, action, **details):
+        if self.capture_stack:
+            # Fotografia das chamadas reais; não é uma pilha usada para reconhecer.
+            stack = []
+            frame = sys._getframe(1)
+            try:
+                while frame is not None:
+                    name = frame.f_code.co_name
+                    if frame.f_locals.get('self') is self and name not in ('choose', 'eat'):
+                        stack.append(name + '()')
+                    frame = frame.f_back
+            finally:
+                del frame
+            details['stack'] = list(reversed(stack))
+        self.trace.add(action, **details)
 
     def lookahead(self):
         return self.tokens[self.pos].type if self.pos < len(self.tokens) else 'EOF'
 
     def choose(self, name):
-        self.trace.add('chamada', function=name, position=self.pos, lookahead=self.lookahead())
+        self.record('chamada', function=name, position=self.pos, lookahead=self.lookahead())
         key = name, self.lookahead()
         if key not in self.table:
             expected = {t for a, t in self.table if a == name}
             raise SyntaxFailure(diagnostic(self.tokens, self.pos, expected))
         body = self.table[key]
-        self.trace.add('producao', nonterminal=name, body=list(body), position=self.pos)
+        self.record('producao', nonterminal=name, body=list(body), position=self.pos)
         return body
 
     def eat(self, kind):
         if self.lookahead() != kind:
             raise SyntaxFailure(diagnostic(self.tokens, self.pos, {kind}))
-        self.trace.add('consumo', token=kind, lexeme=self.tokens[self.pos].lexeme, position=self.pos)
+        self.record('consumo', token=kind, lexeme=self.tokens[self.pos].lexeme, position=self.pos)
         self.pos += 1
 
     def programa(self):
@@ -108,8 +126,8 @@ class Predictive:
             self.programa()
             if self.lookahead() != 'EOF':
                 raise SyntaxFailure(diagnostic(self.tokens, self.pos, {'EOF'}))
-            self.trace.add('aceitacao', position=self.pos)
+            self.record('aceitacao', position=self.pos)
             return self.trace.result('preditivo', True, 'Toda a cadeia foi reconhecida.', consumed=self.pos)
         except SyntaxFailure as error:
-            self.trace.add('rejeicao', position=self.pos, reason=str(error))
+            self.record('rejeicao', position=self.pos, reason=str(error))
             return self.trace.result('preditivo', False, str(error), consumed=self.pos)

@@ -20,7 +20,7 @@ def save_json(path, data):
 
 def print_events(events):
     for event in events:
-        details = ' | '.join(f'{key}={value}' for key, value in event.items() if key not in ('step', 'action'))
+        details = ' | '.join(f'{key}={value}' for key, value in event.items() if key not in ('step', 'action', 'stack'))
         print(f"{event['step']:04d} {event['action']}: {details}")
 
 
@@ -45,7 +45,41 @@ def print_cyk(result, cell=None):
                   (f"; usa T{w['left']} e T{w['right']}; divisão k={w['split']}." if 'split' in w else '; regra terminal.'))
 
 
-def print_analysis(data, steps=False, table=False, cell=None):
+def print_predictive_table(result, mode):
+    table = ll1_data()[2]
+    if mode == 'completa':
+        keys = sorted(table)
+        title = 'todas as entradas preenchidas'
+    else:
+        keys = list(dict.fromkeys((e['function'], e['lookahead'])
+                                 for e in result['events'] if e['action'] == 'chamada'))
+        title = 'entradas consultadas nesta análise (sem repetir)'
+    print(f'\nTABELA PREDITIVA LL(1) - {title}')
+    print(f'{"Não terminal":<15} | {"Próximo token":<14} | Produção')
+    print('-' * 82)
+    for name, token in keys:
+        body = table.get((name, token))
+        production = 'ERRO: célula vazia' if body is None else f"{name} -> {' '.join(body) or 'eps'}"
+        print(f'{name:<15} | {token:<14} | {production}')
+    print('eps = produção vazia; EOF = fim da entrada; células ausentes indicam erro.')
+
+
+def print_predictive_stack(result, tokens):
+    print('\nPILHA DE CHAMADAS LL(1) - funções do analisador; base -> topo')
+    print('Fotografias ao entrar nos não terminais. Retornar não retrocede tokens.')
+    for event in result['events']:
+        action = event['action']
+        if action not in ('chamada', 'aceitacao', 'rejeicao'):
+            continue
+        position = event['position']
+        next_token = (f"{tokens[position]['type']} {tokens[position]['lexeme']!r}"
+                      if position < len(tokens) else 'EOF')
+        label = f"analisar {event['function']}" if action == 'chamada' else action.upper()
+        print(f"{event['step']:04d} | próximo: {next_token} | {label}")
+        print('  ' + ' -> '.join(event['stack']))
+
+
+def print_analysis(data, steps=False, table=False, cell=None, predictive_table=None, stack=False):
     print('\nENTRADA:', repr(data['source']))
     if data.get('lexical_error'):
         print('ERRO LÉXICO:', data['lexical_error']); return
@@ -62,6 +96,13 @@ def print_analysis(data, steps=False, table=False, cell=None):
                 print('Exibição de passos limitada; contagens e decisão usam a execução completa.')
         if result['method'] == 'cyk' and (table or cell):
             print_cyk(result, cell)
+        if result['method'] == 'preditivo':
+            if predictive_table:
+                print_predictive_table(result, predictive_table)
+            if stack:
+                print_predictive_stack(result, data['tokens'])
+            if (predictive_table or stack) and not steps and result['trace_truncated']:
+                print('Exibição limitada aos eventos registrados; a decisão usa a execução completa.')
     print('\nConcordância:', 'sim' if data['agreement'] is True else 'inconclusiva' if data['agreement'] is None else 'NÃO')
 
 
@@ -110,9 +151,12 @@ def main(argv=None):
     source.add_argument('--codigo', help='Código entre aspas.')
     source.add_argument('--arquivo', type=Path, help='Arquivo UTF-8 com código.')
     source.add_argument('--tokens', help='Tipos de token separados por espaços; use "" para cadeia vazia.')
-    a.add_argument('--metodo', choices=(*METHODS, 'todos'), default='todos')
+    a.add_argument('--metodo', choices=(*METHODS, 'todos'), default=None)
     a.add_argument('--passos', action='store_true', help='Mostrar chamadas, escolhas, consumo e retornos.')
     a.add_argument('--tabela', action='store_true', help='Mostrar todas as células CYK.')
+    a.add_argument('--tabela-preditiva', nargs='?', const='usada', choices=('usada', 'completa'),
+                   help='Mostrar entradas LL(1) consultadas; use completa para mostrar toda a tabela. Seleciona o preditivo por padrão.')
+    a.add_argument('--pilha', action='store_true', help='Mostrar a pilha real de chamadas do preditivo (base -> topo). Seleciona o preditivo por padrão.')
     a.add_argument('--celula', help='Explicar uma célula CYK, por exemplo 1:4.')
     a.add_argument('--json', type=Path, help='Salvar evidência completa em JSON.')
     t = sub.add_parser('testar', help='Executar os 24 casos e exportar CSV/JSON.')
@@ -132,6 +176,9 @@ def main(argv=None):
             print_analysis(data, steps=True, table=True, cell=(1, 4))
             save_json(args.saida / f'{name}.json', data)
         return 0
+    args.metodo = args.metodo or ('preditivo' if args.tabela_preditiva or args.pilha else 'todos')
+    if (args.tabela_preditiva or args.pilha) and args.metodo not in ('todos', 'preditivo'):
+        parser.error('--tabela-preditiva e --pilha exigem --metodo preditivo ou todos.')
     if args.celula and args.metodo not in ('todos', 'cyk'):
         parser.error('--celula exige --metodo cyk ou todos.')
     try:
@@ -140,10 +187,11 @@ def main(argv=None):
             raise ValueError('Use --celula i:j com 1 <= i <= j.')
         code = args.arquivo.read_text(encoding='utf-8-sig') if args.arquivo else args.codigo or ''
         methods = METHODS if args.metodo == 'todos' else (args.metodo,)
-        data = analyze(code, methods, args.tokens.split() if args.tokens is not None else None)
+        data = analyze(code, methods, args.tokens.split() if args.tokens is not None else None,
+                       capture_stack=args.pilha)
     except (OSError, UnicodeError, ValueError) as error:
         parser.error(str(error))
-    print_analysis(data, args.passos, args.tabela, cell)
+    print_analysis(data, args.passos, args.tabela, cell, args.tabela_preditiva, args.pilha)
     if args.json:
         save_json(args.json, data)
     if data.get('lexical_error') or data.get('limit') or any(r['accepted'] is None for r in data['results']):
