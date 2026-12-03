@@ -1,15 +1,29 @@
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
+import csv
 from io import StringIO
-import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from main import main, print_terminal_matrix
+from main import main
 from minic.grammar import ll1_data
 from minic.service import analyze
 
 
 class PredictiveDisplayTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.csv_path = Path(self.directory.name) / 'saida' / 'tabela_ll1.csv'
+        default_path = patch('main.DEFAULT_LL1_CSV', self.csv_path)
+        default_path.start()
+        self.addCleanup(default_path.stop)
+
+    def read_csv(self, path=None):
+        with (path or self.csv_path).open(encoding='utf-8-sig', newline='') as stream:
+            return list(csv.DictReader(stream, delimiter=';'))
+
     def run_cli(self, source, *options):
         output = StringIO()
         with redirect_stdout(output):
@@ -19,43 +33,59 @@ class PredictiveDisplayTests(unittest.TestCase):
     def test_table_defaults_to_predictive_and_shows_used_cells(self):
         status, output = self.run_cli('x=1;', '--tabela-preditiva')
         self.assertEqual(status, 0)
-        self.assertIn('ASSIGN Expr SEMI*', output)
-        self.assertIn('MaisExpr', output)
-        self.assertIn('eps*', output)
-        self.assertNotIn('LP Args RP SEMI', output)
-        self.assertIn('| Não terminal', output)
-        self.assertIn('| ID', output)
-        self.assertIn('| ASSIGN', output)
+        rows = {row['Não terminal']: row for row in self.read_csv()}
+        self.assertEqual(rows['DepoisID']['ASSIGN'], 'ASSIGN Expr SEMI*')
+        self.assertEqual(rows['MaisExpr']['SEMI'], 'eps*')
+        self.assertNotIn('LP', rows['DepoisID'])
+        self.assertIn(str(self.csv_path.resolve()), output)
+        self.assertNotIn('ASSIGN Expr SEMI', output)
+        self.assertNotIn('| Não terminal', output)
         self.assertNotIn('BACKTRACKING:', output)
         self.assertNotIn('CYK:', output)
 
     def test_complete_table_contains_every_filled_cell(self):
-        with patch('main.print_terminal_matrix') as matrix:
-            status, output = self.run_cli('x();', '--tabela-preditiva', 'completa')
+        status, output = self.run_cli('x();', '--tabela-preditiva', 'completa')
         self.assertEqual(status, 0)
-        names, columns, cells = matrix.call_args.args
+        rows = {row['Não terminal']: row for row in self.read_csv()}
         for (name, token), body in ll1_data()[2].items():
-            self.assertIn(name, names)
-            self.assertIn(token, columns)
-            self.assertEqual(cells[name, token].removesuffix('*'), ' '.join(body) or 'eps')
-        self.assertEqual(cells['Comando', 'ASSIGN'], '-')
+            self.assertEqual(rows[name][token].removesuffix('*'), ' '.join(body) or 'eps')
+        self.assertEqual(rows['Comando']['ASSIGN'], '-')
 
-    def test_matrix_splits_columns_and_wraps_without_exceeding_terminal(self):
-        names, columns = ['Comando', 'DepoisID'], ['ID', 'ASSIGN', 'LP']
-        cells = {('Comando', 'ID'): 'ID DepoisID*', ('Comando', 'ASSIGN'): '-',
-                 ('Comando', 'LP'): '-', ('DepoisID', 'ID'): '-',
-                 ('DepoisID', 'ASSIGN'): 'ASSIGN Expr SEMI*',
-                 ('DepoisID', 'LP'): 'LP Args RP SEMI'}
-        output = StringIO()
-        with patch('main.shutil.get_terminal_size', return_value=os.terminal_size((45, 24))):
-            with redirect_stdout(output):
-                print_terminal_matrix(names, columns, cells)
-        text = output.getvalue()
-        self.assertIn('Bloco de colunas', text)
-        for line in text.splitlines():
-            self.assertLessEqual(len(line), 45)
-        for token in ('ID DepoisID*', 'ASSIGN Expr SEMI*', 'LP Args RP SEMI'):
-            self.assertIn(token, text)
+    def test_custom_csv_path_defaults_to_complete_and_uses_excel_encoding(self):
+        path = Path(self.directory.name) / 'outra pasta' / 'minha tabela.csv'
+        status, output = self.run_cli('float x=1.5;', '--csv', str(path))
+        self.assertEqual(status, 0)
+        self.assertTrue(path.read_bytes().startswith(b'\xef\xbb\xbf'))
+        rows = {row['Não terminal']: row for row in self.read_csv(path)}
+        self.assertEqual(rows['Tipo']['FLOAT'], 'FLOAT*')
+        self.assertEqual(rows['Sufixo']['INC'], 'INC')
+        self.assertNotIn('BACKTRACKING:', output)
+        self.assertNotIn('CYK:', output)
+        self.assertFalse(self.csv_path.exists())
+
+    def test_csv_path_can_be_combined_with_used_subset(self):
+        path = Path(self.directory.name) / 'recorte.csv'
+        status, output = self.run_cli('x=1;', '--tabela-preditiva', '--csv', str(path))
+        self.assertEqual(status, 0)
+        rows = {row['Não terminal']: row for row in self.read_csv(path)}
+        self.assertNotIn('Tipo', rows)
+        self.assertNotIn('LP', rows['DepoisID'])
+        self.assertEqual(rows['DepoisID']['ASSIGN'], 'ASSIGN Expr SEMI*')
+
+    def test_csv_write_failure_reports_an_actionable_error(self):
+        error_output = StringIO()
+        with patch('main.export_predictive_table', side_effect=PermissionError('arquivo em uso')):
+            with redirect_stderr(error_output), self.assertRaises(SystemExit) as error:
+                self.run_cli('x=1;', '--csv', str(self.csv_path))
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn('Não foi possível salvar o CSV LL(1)', error_output.getvalue())
+
+    def test_csv_does_not_accept_an_unrelated_method(self):
+        error_output = StringIO()
+        with redirect_stderr(error_output), self.assertRaises(SystemExit) as error:
+            self.run_cli('x=1;', '--metodo', 'cyk', '--csv', str(self.csv_path))
+        self.assertEqual(error.exception.code, 2)
+        self.assertFalse(self.csv_path.exists())
 
     def test_stack_captures_real_nested_calls_and_finishes_at_run(self):
         result = analyze('x=1;', ('preditivo',), capture_stack=True)['results'][0]
@@ -75,7 +105,7 @@ class PredictiveDisplayTests(unittest.TestCase):
                 status, output = self.run_cli(source, '--tabela-preditiva', '--pilha')
                 self.assertEqual(status, 1)
                 self.assertIn('PREDITIVO: REJEITA', output)
-                self.assertIn('ERRO*', output)
+                self.assertTrue(any('ERRO*' in row.values() for row in self.read_csv()))
                 self.assertIn('REJEICAO', output)
 
     def test_default_trace_and_lexical_errors(self):
@@ -85,6 +115,7 @@ class PredictiveDisplayTests(unittest.TestCase):
         self.assertEqual(status, 2)
         self.assertIn('ERRO LÉXICO', output)
         self.assertNotIn('PILHA DE CHAMADAS', output)
+        self.assertFalse(self.csv_path.exists())
 
 
 if __name__ == '__main__':

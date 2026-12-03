@@ -3,15 +3,14 @@ import argparse
 import csv
 import json
 from pathlib import Path
-import shutil
 import sys
-import textwrap
 from minic.service import analyze
 from minic.grammar import REFERENCE, BACKTRACKING, PREDICTIVE, ll1_data, render
 from minic.cnf import language_cnf
 
 ROOT = Path(__file__).resolve().parent
 METHODS = ('preditivo', 'backtracking', 'cyk')
+DEFAULT_LL1_CSV = ROOT / 'evidencias' / 'tabela_ll1.csv'
 
 
 def save_json(path, data):
@@ -47,61 +46,28 @@ def print_cyk(result, cell=None):
                   (f"; usa T{w['left']} e T{w['right']}; divisão k={w['split']}." if 'split' in w else '; regra terminal.'))
 
 
-def print_terminal_matrix(names, columns, cells):
-    terminal_width = max(40, shutil.get_terminal_size(fallback=(120, 24)).columns)
-    name_width = max(len('Não terminal'), max(map(len, names), default=0))
-    cell_limit = max(1, min(28, terminal_width - name_width - 7))
-    widths = {token: min(cell_limit, max(len(token), max(
-        (len(cells[name, token]) for name in names), default=1))) for token in columns}
-    blocks, block, line_width = [], [], name_width + 4
-    for token in columns:
-        if block and line_width + widths[token] + 3 > terminal_width:
-            blocks.append(block)
-            block, line_width = [], name_width + 4
-        block.append(token)
-        line_width += widths[token] + 3
-    if block:
-        blocks.append(block)
-    for index, block in enumerate(blocks):
-        if len(blocks) > 1:
-            print(f'\nBloco de colunas {index + 1}/{len(blocks)}')
-        sizes = [name_width] + [widths[token] for token in block]
-        border = '+' + '+'.join('-' * (size + 2) for size in sizes) + '+'
-
-        def print_row(values):
-            lines = [textwrap.wrap(value, width=size) or [''] for value, size in zip(values, sizes)]
-            for i in range(max(map(len, lines))):
-                print('| ' + ' | '.join((parts[i] if i < len(parts) else '').ljust(size)
-                                        for parts, size in zip(lines, sizes)) + ' |')
-
-        print(border)
-        print_row(['Não terminal'] + block)
-        print(border)
-        for name in names:
-            print_row([name] + [cells[name, token] for token in block])
-            print(border)
-
-
-def print_predictive_table(result, mode):
+def export_predictive_table(result, mode, output):
     table = ll1_data()[2]
     used = list(dict.fromkeys((e['function'], e['lookahead'])
                              for e in result['events'] if e['action'] == 'chamada'))
     keys = sorted(table) if mode == 'completa' else used
     names = list(dict.fromkeys(name for name, token in keys))
     columns = list(dict.fromkeys(token for name, token in keys))
-    title = 'completa' if mode == 'completa' else 'recorte para esta análise'
-    print(f'\nTABELA PREDITIVA LL(1) - {title}')
-    print('Linhas = não terminais; colunas = próximo token; células = lado direito da produção.')
-    cells = {}
-    for name in names:
-        for token in columns:
-            body = table.get((name, token))
-            value = '-' if body is None else ' '.join(body) or 'eps'
-            if (name, token) in used:
-                value = ('ERRO' if body is None else value) + '*'
-            cells[name, token] = value
-    print_terminal_matrix(names, columns, cells)
-    print('* = célula consultada; - = erro; eps = produção vazia; EOF = fim da entrada.')
+    output = Path(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open('w', encoding='utf-8-sig', newline='') as stream:
+        writer = csv.writer(stream, delimiter=';')
+        writer.writerow(['Não terminal'] + columns)
+        for name in names:
+            row = [name]
+            for token in columns:
+                body = table.get((name, token))
+                value = '-' if body is None else ' '.join(body) or 'eps'
+                if (name, token) in used:
+                    value = ('ERRO' if body is None else value) + '*'
+                row.append(value)
+            writer.writerow(row)
+    return output.resolve()
 
 
 def print_predictive_stack(result, tokens):
@@ -119,7 +85,7 @@ def print_predictive_stack(result, tokens):
         print('  ' + ' -> '.join(event['stack']))
 
 
-def print_analysis(data, steps=False, table=False, cell=None, predictive_table=None, stack=False):
+def print_analysis(data, steps=False, table=False, cell=None, predictive_table=None, stack=False, csv_path=None):
     print('\nENTRADA:', repr(data['source']))
     if data.get('lexical_error'):
         print('ERRO LÉXICO:', data['lexical_error']); return
@@ -138,7 +104,9 @@ def print_analysis(data, steps=False, table=False, cell=None, predictive_table=N
             print_cyk(result, cell)
         if result['method'] == 'preditivo':
             if predictive_table:
-                print_predictive_table(result, predictive_table)
+                path = export_predictive_table(result, predictive_table, csv_path or DEFAULT_LL1_CSV)
+                print(f'\nTabela LL(1) salva em CSV: {path}')
+                print('* = célula consultada; - = erro; eps = produção vazia; EOF = fim da entrada.')
             if stack:
                 print_predictive_stack(result, data['tokens'])
             if (predictive_table or stack) and not steps and result['trace_truncated']:
@@ -195,7 +163,8 @@ def main(argv=None):
     a.add_argument('--passos', action='store_true', help='Mostrar chamadas, escolhas, consumo e retornos.')
     a.add_argument('--tabela', action='store_true', help='Mostrar todas as células CYK.')
     a.add_argument('--tabela-preditiva', nargs='?', const='usada', choices=('usada', 'completa'),
-                   help='Mostrar entradas LL(1) consultadas; use completa para mostrar toda a tabela. Seleciona o preditivo por padrão.')
+                   help='Exportar o recorte da tabela LL(1) em CSV; use completa para exportar toda a tabela. Seleciona o preditivo por padrão.')
+    a.add_argument('--csv', type=Path, help='Caminho do CSV da tabela LL(1). Sem --tabela-preditiva, exporta a tabela completa. Seleciona o preditivo por padrão.')
     a.add_argument('--pilha', action='store_true', help='Mostrar a pilha real de chamadas do preditivo (base -> topo). Seleciona o preditivo por padrão.')
     a.add_argument('--celula', help='Explicar uma célula CYK, por exemplo 1:4.')
     a.add_argument('--json', type=Path, help='Salvar evidência completa em JSON.')
@@ -216,9 +185,10 @@ def main(argv=None):
             print_analysis(data, steps=True, table=True, cell=(1, 4))
             save_json(args.saida / f'{name}.json', data)
         return 0
+    args.tabela_preditiva = args.tabela_preditiva or ('completa' if args.csv else None)
     args.metodo = args.metodo or ('preditivo' if args.tabela_preditiva or args.pilha else 'todos')
     if (args.tabela_preditiva or args.pilha) and args.metodo not in ('todos', 'preditivo'):
-        parser.error('--tabela-preditiva e --pilha exigem --metodo preditivo ou todos.')
+        parser.error('--tabela-preditiva, --csv e --pilha exigem --metodo preditivo ou todos.')
     if args.celula and args.metodo not in ('todos', 'cyk'):
         parser.error('--celula exige --metodo cyk ou todos.')
     try:
@@ -231,7 +201,10 @@ def main(argv=None):
                        capture_stack=args.pilha)
     except (OSError, UnicodeError, ValueError) as error:
         parser.error(str(error))
-    print_analysis(data, args.passos, args.tabela, cell, args.tabela_preditiva, args.pilha)
+    try:
+        print_analysis(data, args.passos, args.tabela, cell, args.tabela_preditiva, args.pilha, args.csv)
+    except OSError as error:
+        parser.error(f'Não foi possível salvar o CSV LL(1): {error}')
     if args.json:
         save_json(args.json, data)
     if data.get('lexical_error') or data.get('limit') or any(r['accepted'] is None for r in data['results']):

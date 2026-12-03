@@ -1,5 +1,8 @@
 from contextlib import redirect_stdout
+import csv
 from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from main import main
@@ -86,15 +89,18 @@ class TypesAndForTests(unittest.TestCase):
 
     def test_new_constructs_support_terminal_table_and_stack(self):
         output = StringIO()
-        with redirect_stdout(output):
-            status = main(['analisar', '--codigo', 'for(int i=0;i<3;i++) { float x=1.5; }',
-                           '--tabela-preditiva', '--pilha'])
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'tabela.csv'
+            with redirect_stdout(output):
+                status = main(['analisar', '--codigo', 'for(int i=0;i<3;i++) { float x=1.5; }',
+                               '--tabela-preditiva', '--pilha', '--csv', str(path)])
+            with path.open(encoding='utf-8-sig', newline='') as stream:
+                rows = {row['Não terminal']: row for row in csv.DictReader(stream, delimiter=';')}
         self.assertEqual(status, 0)
         text = output.getvalue()
         self.assertIn('PREDITIVO: ACEITA', text)
-        self.assertIn('FOR LP Inicio SEMI Condicao', text)
-        self.assertIn('SEMI Passo RP Bloco*', text)
-        self.assertIn('FLOAT*', text)
+        self.assertEqual(rows['Comando']['FOR'], 'FOR LP Inicio SEMI Condicao SEMI Passo RP Bloco*')
+        self.assertEqual(rows['Tipo']['FLOAT'], 'FLOAT*')
         self.assertIn('declaracao() -> tipo()', text)
 
 
