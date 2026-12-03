@@ -10,7 +10,7 @@ from minic.cnf import language_cnf
 
 ROOT = Path(__file__).resolve().parent
 METHODS = ('preditivo', 'backtracking', 'cyk')
-DEFAULT_LL1_CSV = ROOT / 'evidencias' / 'tabela_ll1.csv'
+DEFAULT_LL1_CSV = ROOT / 'arquivos' / 'tabela_ll1.csv'
 
 
 def save_json(path, data):
@@ -46,11 +46,11 @@ def print_cyk(result, cell=None):
                   (f"; usa T{w['left']} e T{w['right']}; divisão k={w['split']}." if 'split' in w else '; regra terminal.'))
 
 
-def export_predictive_table(result, mode, output):
+def export_predictive_table(result, output):
     table = ll1_data()[2]
     used = list(dict.fromkeys((e['function'], e['lookahead'])
                              for e in result['events'] if e['action'] == 'chamada'))
-    keys = sorted(table) if mode == 'completa' else used
+    keys = sorted(table)
     names = list(dict.fromkeys(name for name, token in keys))
     columns = list(dict.fromkeys(token for name, token in keys))
     output = Path(output)
@@ -104,8 +104,8 @@ def print_analysis(data, steps=False, table=False, cell=None, predictive_table=N
             print_cyk(result, cell)
         if result['method'] == 'preditivo':
             if predictive_table:
-                path = export_predictive_table(result, predictive_table, csv_path or DEFAULT_LL1_CSV)
-                print(f'\nTabela LL(1) salva em CSV: {path}')
+                path = export_predictive_table(result, csv_path or DEFAULT_LL1_CSV)
+                print(f'\nTabela LL(1) completa salva em CSV: {path}')
                 print('* = célula consultada; - = erro; eps = produção vazia; EOF = fim da entrada.')
             if stack:
                 print_predictive_stack(result, data['tokens'])
@@ -162,9 +162,9 @@ def main(argv=None):
     a.add_argument('--metodo', choices=(*METHODS, 'todos'), default=None)
     a.add_argument('--passos', action='store_true', help='Mostrar chamadas, escolhas, consumo e retornos.')
     a.add_argument('--tabela', action='store_true', help='Mostrar todas as células CYK.')
-    a.add_argument('--tabela-preditiva', nargs='?', const='usada', choices=('usada', 'completa'),
-                   help='Exportar o recorte da tabela LL(1) em CSV; use completa para exportar toda a tabela. Seleciona o preditivo por padrão.')
-    a.add_argument('--csv', type=Path, help='Caminho do CSV da tabela LL(1). Sem --tabela-preditiva, exporta a tabela completa. Seleciona o preditivo por padrão.')
+    a.add_argument('--tabela-preditiva', nargs='?', const='completa', choices=('completa',),
+                   help='Salvar sempre a tabela LL(1) completa em arquivos/tabela_ll1.csv. Seleciona o preditivo por padrão.')
+    a.add_argument('--csv', type=Path, help='Escolher outro caminho para o CSV da tabela LL(1) completa. Seleciona o preditivo por padrão.')
     a.add_argument('--pilha', action='store_true', help='Mostrar a pilha real de chamadas do preditivo (base -> topo). Seleciona o preditivo por padrão.')
     a.add_argument('--celula', help='Explicar uma célula CYK, por exemplo 1:4.')
     a.add_argument('--json', type=Path, help='Salvar evidência completa em JSON.')

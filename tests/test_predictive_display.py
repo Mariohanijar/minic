@@ -30,13 +30,14 @@ class PredictiveDisplayTests(unittest.TestCase):
             status = main(['analisar', '--codigo', source, *options])
         return status, output.getvalue()
 
-    def test_table_defaults_to_predictive_and_shows_used_cells(self):
+    def test_table_defaults_to_predictive_and_always_exports_complete_matrix(self):
         status, output = self.run_cli('x=1;', '--tabela-preditiva')
         self.assertEqual(status, 0)
         rows = {row['Não terminal']: row for row in self.read_csv()}
         self.assertEqual(rows['DepoisID']['ASSIGN'], 'ASSIGN Expr SEMI*')
         self.assertEqual(rows['MaisExpr']['SEMI'], 'eps*')
-        self.assertNotIn('LP', rows['DepoisID'])
+        self.assertEqual(rows['DepoisID']['LP'], 'LP Args RP SEMI')
+        self.assertEqual(rows['Tipo']['FLOAT'], 'FLOAT')
         self.assertIn(str(self.csv_path.resolve()), output)
         self.assertNotIn('ASSIGN Expr SEMI', output)
         self.assertNotIn('| Não terminal', output)
@@ -63,13 +64,13 @@ class PredictiveDisplayTests(unittest.TestCase):
         self.assertNotIn('CYK:', output)
         self.assertFalse(self.csv_path.exists())
 
-    def test_csv_path_can_be_combined_with_used_subset(self):
-        path = Path(self.directory.name) / 'recorte.csv'
+    def test_csv_path_and_table_flag_always_export_complete_matrix(self):
+        path = Path(self.directory.name) / 'completa.csv'
         status, output = self.run_cli('x=1;', '--tabela-preditiva', '--csv', str(path))
         self.assertEqual(status, 0)
         rows = {row['Não terminal']: row for row in self.read_csv(path)}
-        self.assertNotIn('Tipo', rows)
-        self.assertNotIn('LP', rows['DepoisID'])
+        self.assertEqual(rows['Tipo']['INT'], 'INT')
+        self.assertEqual(rows['DepoisID']['LP'], 'LP Args RP SEMI')
         self.assertEqual(rows['DepoisID']['ASSIGN'], 'ASSIGN Expr SEMI*')
 
     def test_csv_write_failure_reports_an_actionable_error(self):

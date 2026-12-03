@@ -8,3 +8,4 @@ docs/*.docx
 docs/*.pdf
 ferramentas/
 /evidencias/tabela_ll1.csv
+/arquivos/*.csv
