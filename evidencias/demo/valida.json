@@ -1,0 +1,1342 @@
+{
+  "source": "x = 1;",
+  "tokens": [
+    {
+      "type": "ID",
+      "lexeme": "x",
+      "line": 1,
+      "column": 1
+    },
+    {
+      "type": "ASSIGN",
+      "lexeme": "=",
+      "line": 1,
+      "column": 3
+    },
+    {
+      "type": "NUM",
+      "lexeme": "1",
+      "line": 1,
+      "column": 5
+    },
+    {
+      "type": "SEMI",
+      "lexeme": ";",
+      "line": 1,
+      "column": 6
+    }
+  ],
+  "token_types": [
+    "ID",
+    "ASSIGN",
+    "NUM",
+    "SEMI"
+  ],
+  "results": [
+    {
+      "method": "preditivo",
+      "status": "aceita",
+      "accepted": true,
+      "message": "Toda a cadeia foi reconhecida.",
+      "events": [
+        {
+          "step": 1,
+          "action": "chamada",
+          "function": "Programa",
+          "position": 0,
+          "lookahead": "ID"
+        },
+        {
+          "step": 2,
+          "action": "producao",
+          "nonterminal": "Programa",
+          "body": [
+            "Lista"
+          ],
+          "position": 0
+        },
+        {
+          "step": 3,
+          "action": "chamada",
+          "function": "Lista",
+          "position": 0,
+          "lookahead": "ID"
+        },
+        {
+          "step": 4,
+          "action": "producao",
+          "nonterminal": "Lista",
+          "body": [
+            "Comando",
+            "Lista"
+          ],
+          "position": 0
+        },
+        {
+          "step": 5,
+          "action": "chamada",
+          "function": "Comando",
+          "position": 0,
+          "lookahead": "ID"
+        },
+        {
+          "step": 6,
+          "action": "producao",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "DepoisID"
+          ],
+          "position": 0
+        },
+        {
+          "step": 7,
+          "action": "consumo",
+          "token": "ID",
+          "lexeme": "x",
+          "position": 0
+        },
+        {
+          "step": 8,
+          "action": "chamada",
+          "function": "DepoisID",
+          "position": 1,
+          "lookahead": "ASSIGN"
+        },
+        {
+          "step": 9,
+          "action": "producao",
+          "nonterminal": "DepoisID",
+          "body": [
+            "ASSIGN",
+            "Expr",
+            "SEMI"
+          ],
+          "position": 1
+        },
+        {
+          "step": 10,
+          "action": "consumo",
+          "token": "ASSIGN",
+          "lexeme": "=",
+          "position": 1
+        },
+        {
+          "step": 11,
+          "action": "chamada",
+          "function": "Expr",
+          "position": 2,
+          "lookahead": "NUM"
+        },
+        {
+          "step": 12,
+          "action": "producao",
+          "nonterminal": "Expr",
+          "body": [
+            "Termo",
+            "MaisExpr"
+          ],
+          "position": 2
+        },
+        {
+          "step": 13,
+          "action": "chamada",
+          "function": "Termo",
+          "position": 2,
+          "lookahead": "NUM"
+        },
+        {
+          "step": 14,
+          "action": "producao",
+          "nonterminal": "Termo",
+          "body": [
+            "Fator",
+            "MaisTermo"
+          ],
+          "position": 2
+        },
+        {
+          "step": 15,
+          "action": "chamada",
+          "function": "Fator",
+          "position": 2,
+          "lookahead": "NUM"
+        },
+        {
+          "step": 16,
+          "action": "producao",
+          "nonterminal": "Fator",
+          "body": [
+            "NUM"
+          ],
+          "position": 2
+        },
+        {
+          "step": 17,
+          "action": "consumo",
+          "token": "NUM",
+          "lexeme": "1",
+          "position": 2
+        },
+        {
+          "step": 18,
+          "action": "chamada",
+          "function": "MaisTermo",
+          "position": 3,
+          "lookahead": "SEMI"
+        },
+        {
+          "step": 19,
+          "action": "producao",
+          "nonterminal": "MaisTermo",
+          "body": [],
+          "position": 3
+        },
+        {
+          "step": 20,
+          "action": "chamada",
+          "function": "MaisExpr",
+          "position": 3,
+          "lookahead": "SEMI"
+        },
+        {
+          "step": 21,
+          "action": "producao",
+          "nonterminal": "MaisExpr",
+          "body": [],
+          "position": 3
+        },
+        {
+          "step": 22,
+          "action": "consumo",
+          "token": "SEMI",
+          "lexeme": ";",
+          "position": 3
+        },
+        {
+          "step": 23,
+          "action": "chamada",
+          "function": "Lista",
+          "position": 4,
+          "lookahead": "EOF"
+        },
+        {
+          "step": 24,
+          "action": "producao",
+          "nonterminal": "Lista",
+          "body": [],
+          "position": 4
+        },
+        {
+          "step": 25,
+          "action": "aceitacao",
+          "position": 4
+        }
+      ],
+      "event_counts": {
+        "chamada": 10,
+        "producao": 10,
+        "consumo": 4,
+        "aceitacao": 1
+      },
+      "trace_truncated": false,
+      "consumed": 4
+    },
+    {
+      "method": "backtracking",
+      "status": "aceita",
+      "accepted": true,
+      "message": "Caminho completo encontrado.",
+      "events": [
+        {
+          "step": 1,
+          "action": "tentativa",
+          "nonterminal": "Programa",
+          "body": [
+            "Lista"
+          ],
+          "saved": 0
+        },
+        {
+          "step": 2,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [
+            "Comando",
+            "Lista"
+          ],
+          "saved": 0
+        },
+        {
+          "step": 3,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "LP",
+            "Args",
+            "RP",
+            "SEMI"
+          ],
+          "saved": 0
+        },
+        {
+          "step": 4,
+          "action": "consumo",
+          "token": "ID",
+          "lexeme": "x",
+          "position": 0
+        },
+        {
+          "step": 5,
+          "action": "falha",
+          "position": 1,
+          "expected": "LP"
+        },
+        {
+          "step": 6,
+          "action": "retorno_token",
+          "position_before": 1,
+          "restored": 0
+        },
+        {
+          "step": 7,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 0,
+          "restored": 0
+        },
+        {
+          "step": 8,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "ASSIGN",
+            "Expr",
+            "SEMI"
+          ],
+          "saved": 0
+        },
+        {
+          "step": 9,
+          "action": "consumo",
+          "token": "ID",
+          "lexeme": "x",
+          "position": 0
+        },
+        {
+          "step": 10,
+          "action": "consumo",
+          "token": "ASSIGN",
+          "lexeme": "=",
+          "position": 1
+        },
+        {
+          "step": 11,
+          "action": "tentativa",
+          "nonterminal": "Expr",
+          "body": [
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 12,
+          "action": "tentativa",
+          "nonterminal": "Termo",
+          "body": [
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 13,
+          "action": "tentativa",
+          "nonterminal": "Fator",
+          "body": [
+            "ID"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 14,
+          "action": "falha",
+          "position": 2,
+          "expected": "ID"
+        },
+        {
+          "step": 15,
+          "action": "restauracao",
+          "nonterminal": "Fator",
+          "position_before": 2,
+          "restored": 2
+        },
+        {
+          "step": 16,
+          "action": "tentativa",
+          "nonterminal": "Fator",
+          "body": [
+            "NUM"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 17,
+          "action": "consumo",
+          "token": "NUM",
+          "lexeme": "1",
+          "position": 2
+        },
+        {
+          "step": 18,
+          "action": "sucesso_local",
+          "nonterminal": "Fator",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "step": 19,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [
+            "STAR",
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 20,
+          "action": "falha",
+          "position": 3,
+          "expected": "STAR"
+        },
+        {
+          "step": 21,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 22,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [
+            "SLASH",
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 23,
+          "action": "falha",
+          "position": 3,
+          "expected": "SLASH"
+        },
+        {
+          "step": 24,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 25,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [],
+          "saved": 3
+        },
+        {
+          "step": 26,
+          "action": "sucesso_local",
+          "nonterminal": "MaisTermo",
+          "start": 3,
+          "end": 3
+        },
+        {
+          "step": 27,
+          "action": "sucesso_local",
+          "nonterminal": "Termo",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "step": 28,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [
+            "PLUS",
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 29,
+          "action": "falha",
+          "position": 3,
+          "expected": "PLUS"
+        },
+        {
+          "step": 30,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 31,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [
+            "MINUS",
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 32,
+          "action": "falha",
+          "position": 3,
+          "expected": "MINUS"
+        },
+        {
+          "step": 33,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 34,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [],
+          "saved": 3
+        },
+        {
+          "step": 35,
+          "action": "sucesso_local",
+          "nonterminal": "MaisExpr",
+          "start": 3,
+          "end": 3
+        },
+        {
+          "step": 36,
+          "action": "sucesso_local",
+          "nonterminal": "Expr",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "step": 37,
+          "action": "consumo",
+          "token": "SEMI",
+          "lexeme": ";",
+          "position": 3
+        },
+        {
+          "step": 38,
+          "action": "sucesso_local",
+          "nonterminal": "Comando",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "step": 39,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [
+            "Comando",
+            "Lista"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 40,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "LP",
+            "Args",
+            "RP",
+            "SEMI"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 41,
+          "action": "falha",
+          "position": 4,
+          "expected": "ID"
+        },
+        {
+          "step": 42,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 43,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "ASSIGN",
+            "Expr",
+            "SEMI"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 44,
+          "action": "falha",
+          "position": 4,
+          "expected": "ID"
+        },
+        {
+          "step": 45,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 46,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 47,
+          "action": "falha",
+          "position": 4,
+          "expected": "IF"
+        },
+        {
+          "step": 48,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 49,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco",
+            "ELSE",
+            "Bloco"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 50,
+          "action": "falha",
+          "position": 4,
+          "expected": "IF"
+        },
+        {
+          "step": 51,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 52,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "WHILE",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 53,
+          "action": "falha",
+          "position": 4,
+          "expected": "WHILE"
+        },
+        {
+          "step": 54,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 55,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "Bloco"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 56,
+          "action": "tentativa",
+          "nonterminal": "Bloco",
+          "body": [
+            "LB",
+            "Lista",
+            "RB"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 57,
+          "action": "falha",
+          "position": 4,
+          "expected": "LB"
+        },
+        {
+          "step": 58,
+          "action": "restauracao",
+          "nonterminal": "Bloco",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 59,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 60,
+          "action": "restauracao",
+          "nonterminal": "Lista",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 61,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [],
+          "saved": 4
+        },
+        {
+          "step": 62,
+          "action": "sucesso_local",
+          "nonterminal": "Lista",
+          "start": 4,
+          "end": 4
+        },
+        {
+          "step": 63,
+          "action": "sucesso_local",
+          "nonterminal": "Lista",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "step": 64,
+          "action": "sucesso_local",
+          "nonterminal": "Programa",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "step": 65,
+          "action": "aceitacao",
+          "position": 4
+        }
+      ],
+      "event_counts": {
+        "tentativa": 23,
+        "consumo": 5,
+        "falha": 12,
+        "retorno_token": 1,
+        "restauracao": 14,
+        "sucesso_local": 9,
+        "aceitacao": 1
+      },
+      "trace_truncated": false,
+      "consumed": 4
+    },
+    {
+      "method": "cyk",
+      "status": "aceita",
+      "accepted": true,
+      "message": "S0 presente em T[1,4].",
+      "events": [
+        {
+          "step": 1,
+          "action": "base",
+          "i": 1,
+          "j": 1,
+          "token": "ID",
+          "symbols": [
+            "Args",
+            "Expr",
+            "Fator",
+            "TOK_ID",
+            "Termo"
+          ]
+        },
+        {
+          "step": 2,
+          "action": "base",
+          "i": 2,
+          "j": 2,
+          "token": "ASSIGN",
+          "symbols": [
+            "TOK_ASSIGN"
+          ]
+        },
+        {
+          "step": 3,
+          "action": "base",
+          "i": 3,
+          "j": 3,
+          "token": "NUM",
+          "symbols": [
+            "Args",
+            "Expr",
+            "Fator",
+            "Termo"
+          ]
+        },
+        {
+          "step": 4,
+          "action": "base",
+          "i": 4,
+          "j": 4,
+          "token": "SEMI",
+          "symbols": [
+            "TOK_SEMI"
+          ]
+        },
+        {
+          "step": 5,
+          "action": "combinacao",
+          "i": 1,
+          "j": 2,
+          "split": 1,
+          "left": [
+            "Args",
+            "Expr",
+            "Fator",
+            "TOK_ID",
+            "Termo"
+          ],
+          "right": [
+            "TOK_ASSIGN"
+          ],
+          "added": []
+        },
+        {
+          "step": 6,
+          "action": "combinacao",
+          "i": 2,
+          "j": 3,
+          "split": 2,
+          "left": [
+            "TOK_ASSIGN"
+          ],
+          "right": [
+            "Args",
+            "Expr",
+            "Fator",
+            "Termo"
+          ],
+          "added": []
+        },
+        {
+          "step": 7,
+          "action": "combinacao",
+          "i": 3,
+          "j": 4,
+          "split": 3,
+          "left": [
+            "Args",
+            "Expr",
+            "Fator",
+            "Termo"
+          ],
+          "right": [
+            "TOK_SEMI"
+          ],
+          "added": [
+            "BIN_008",
+            "BIN_034",
+            "BIN_054"
+          ]
+        },
+        {
+          "step": 8,
+          "action": "combinacao",
+          "i": 1,
+          "j": 3,
+          "split": 1,
+          "left": [
+            "Args",
+            "Expr",
+            "Fator",
+            "TOK_ID",
+            "Termo"
+          ],
+          "right": [],
+          "added": []
+        },
+        {
+          "step": 9,
+          "action": "combinacao",
+          "i": 1,
+          "j": 3,
+          "split": 2,
+          "left": [],
+          "right": [
+            "Args",
+            "Expr",
+            "Fator",
+            "Termo"
+          ],
+          "added": []
+        },
+        {
+          "step": 10,
+          "action": "combinacao",
+          "i": 2,
+          "j": 4,
+          "split": 2,
+          "left": [
+            "TOK_ASSIGN"
+          ],
+          "right": [
+            "BIN_008",
+            "BIN_034",
+            "BIN_054"
+          ],
+          "added": [
+            "BIN_007",
+            "BIN_033",
+            "BIN_053"
+          ]
+        },
+        {
+          "step": 11,
+          "action": "combinacao",
+          "i": 2,
+          "j": 4,
+          "split": 3,
+          "left": [],
+          "right": [
+            "TOK_SEMI"
+          ],
+          "added": []
+        },
+        {
+          "step": 12,
+          "action": "combinacao",
+          "i": 1,
+          "j": 4,
+          "split": 1,
+          "left": [
+            "Args",
+            "Expr",
+            "Fator",
+            "TOK_ID",
+            "Termo"
+          ],
+          "right": [
+            "BIN_007",
+            "BIN_033",
+            "BIN_053"
+          ],
+          "added": [
+            "Comando",
+            "Lista",
+            "S0"
+          ]
+        },
+        {
+          "step": 13,
+          "action": "combinacao",
+          "i": 1,
+          "j": 4,
+          "split": 2,
+          "left": [],
+          "right": [
+            "BIN_008",
+            "BIN_034",
+            "BIN_054"
+          ],
+          "added": []
+        },
+        {
+          "step": 14,
+          "action": "combinacao",
+          "i": 1,
+          "j": 4,
+          "split": 3,
+          "left": [],
+          "right": [
+            "TOK_SEMI"
+          ],
+          "added": []
+        },
+        {
+          "step": 15,
+          "action": "aceitacao",
+          "i": 1,
+          "j": 4,
+          "start": "S0"
+        }
+      ],
+      "event_counts": {
+        "base": 4,
+        "combinacao": 10,
+        "aceitacao": 1
+      },
+      "trace_truncated": false,
+      "table": [
+        {
+          "i": 1,
+          "j": 1,
+          "length": 1,
+          "symbols": [
+            "Args",
+            "Expr",
+            "Fator",
+            "TOK_ID",
+            "Termo"
+          ],
+          "witnesses": {
+            "Args": {
+              "production": [
+                "Args",
+                "ID"
+              ]
+            },
+            "Expr": {
+              "production": [
+                "Expr",
+                "ID"
+              ]
+            },
+            "Fator": {
+              "production": [
+                "Fator",
+                "ID"
+              ]
+            },
+            "TOK_ID": {
+              "production": [
+                "TOK_ID",
+                "ID"
+              ]
+            },
+            "Termo": {
+              "production": [
+                "Termo",
+                "ID"
+              ]
+            }
+          }
+        },
+        {
+          "i": 2,
+          "j": 2,
+          "length": 1,
+          "symbols": [
+            "TOK_ASSIGN"
+          ],
+          "witnesses": {
+            "TOK_ASSIGN": {
+              "production": [
+                "TOK_ASSIGN",
+                "ASSIGN"
+              ]
+            }
+          }
+        },
+        {
+          "i": 3,
+          "j": 3,
+          "length": 1,
+          "symbols": [
+            "Args",
+            "Expr",
+            "Fator",
+            "Termo"
+          ],
+          "witnesses": {
+            "Args": {
+              "production": [
+                "Args",
+                "NUM"
+              ]
+            },
+            "Expr": {
+              "production": [
+                "Expr",
+                "NUM"
+              ]
+            },
+            "Fator": {
+              "production": [
+                "Fator",
+                "NUM"
+              ]
+            },
+            "Termo": {
+              "production": [
+                "Termo",
+                "NUM"
+              ]
+            }
+          }
+        },
+        {
+          "i": 4,
+          "j": 4,
+          "length": 1,
+          "symbols": [
+            "TOK_SEMI"
+          ],
+          "witnesses": {
+            "TOK_SEMI": {
+              "production": [
+                "TOK_SEMI",
+                "SEMI"
+              ]
+            }
+          }
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "length": 2,
+          "symbols": [],
+          "witnesses": {}
+        },
+        {
+          "i": 2,
+          "j": 3,
+          "length": 2,
+          "symbols": [],
+          "witnesses": {}
+        },
+        {
+          "i": 3,
+          "j": 4,
+          "length": 2,
+          "symbols": [
+            "BIN_008",
+            "BIN_034",
+            "BIN_054"
+          ],
+          "witnesses": {
+            "BIN_008": {
+              "production": [
+                "BIN_008",
+                "Expr",
+                "TOK_SEMI"
+              ],
+              "split": 3,
+              "left": [
+                3,
+                3
+              ],
+              "right": [
+                4,
+                4
+              ]
+            },
+            "BIN_034": {
+              "production": [
+                "BIN_034",
+                "Expr",
+                "TOK_SEMI"
+              ],
+              "split": 3,
+              "left": [
+                3,
+                3
+              ],
+              "right": [
+                4,
+                4
+              ]
+            },
+            "BIN_054": {
+              "production": [
+                "BIN_054",
+                "Expr",
+                "TOK_SEMI"
+              ],
+              "split": 3,
+              "left": [
+                3,
+                3
+              ],
+              "right": [
+                4,
+                4
+              ]
+            }
+          }
+        },
+        {
+          "i": 1,
+          "j": 3,
+          "length": 3,
+          "symbols": [],
+          "witnesses": {}
+        },
+        {
+          "i": 2,
+          "j": 4,
+          "length": 3,
+          "symbols": [
+            "BIN_007",
+            "BIN_033",
+            "BIN_053"
+          ],
+          "witnesses": {
+            "BIN_007": {
+              "production": [
+                "BIN_007",
+                "TOK_ASSIGN",
+                "BIN_008"
+              ],
+              "split": 2,
+              "left": [
+                2,
+                2
+              ],
+              "right": [
+                3,
+                4
+              ]
+            },
+            "BIN_033": {
+              "production": [
+                "BIN_033",
+                "TOK_ASSIGN",
+                "BIN_034"
+              ],
+              "split": 2,
+              "left": [
+                2,
+                2
+              ],
+              "right": [
+                3,
+                4
+              ]
+            },
+            "BIN_053": {
+              "production": [
+                "BIN_053",
+                "TOK_ASSIGN",
+                "BIN_054"
+              ],
+              "split": 2,
+              "left": [
+                2,
+                2
+              ],
+              "right": [
+                3,
+                4
+              ]
+            }
+          }
+        },
+        {
+          "i": 1,
+          "j": 4,
+          "length": 4,
+          "symbols": [
+            "Comando",
+            "Lista",
+            "S0"
+          ],
+          "witnesses": {
+            "Comando": {
+              "production": [
+                "Comando",
+                "TOK_ID",
+                "BIN_007"
+              ],
+              "split": 1,
+              "left": [
+                1,
+                1
+              ],
+              "right": [
+                2,
+                4
+              ]
+            },
+            "Lista": {
+              "production": [
+                "Lista",
+                "TOK_ID",
+                "BIN_033"
+              ],
+              "split": 1,
+              "left": [
+                1,
+                1
+              ],
+              "right": [
+                2,
+                4
+              ]
+            },
+            "S0": {
+              "production": [
+                "S0",
+                "TOK_ID",
+                "BIN_053"
+              ],
+              "split": 1,
+              "left": [
+                1,
+                1
+              ],
+              "right": [
+                2,
+                4
+              ]
+            }
+          }
+        }
+      ],
+      "splits": 10
+    }
+  ],
+  "agreement": true
+}

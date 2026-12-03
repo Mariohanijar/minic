@@ -1,0 +1,2609 @@
+{
+  "source": "// O if sem else tem sucesso local, mas a continuação falha no ELSE.\nif (x < 1) {} else {}\n",
+  "tokens": [
+    {
+      "type": "IF",
+      "lexeme": "if",
+      "line": 2,
+      "column": 1
+    },
+    {
+      "type": "LP",
+      "lexeme": "(",
+      "line": 2,
+      "column": 4
+    },
+    {
+      "type": "ID",
+      "lexeme": "x",
+      "line": 2,
+      "column": 5
+    },
+    {
+      "type": "LT",
+      "lexeme": "<",
+      "line": 2,
+      "column": 7
+    },
+    {
+      "type": "NUM",
+      "lexeme": "1",
+      "line": 2,
+      "column": 9
+    },
+    {
+      "type": "RP",
+      "lexeme": ")",
+      "line": 2,
+      "column": 10
+    },
+    {
+      "type": "LB",
+      "lexeme": "{",
+      "line": 2,
+      "column": 12
+    },
+    {
+      "type": "RB",
+      "lexeme": "}",
+      "line": 2,
+      "column": 13
+    },
+    {
+      "type": "ELSE",
+      "lexeme": "else",
+      "line": 2,
+      "column": 15
+    },
+    {
+      "type": "LB",
+      "lexeme": "{",
+      "line": 2,
+      "column": 20
+    },
+    {
+      "type": "RB",
+      "lexeme": "}",
+      "line": 2,
+      "column": 21
+    }
+  ],
+  "token_types": [
+    "IF",
+    "LP",
+    "ID",
+    "LT",
+    "NUM",
+    "RP",
+    "LB",
+    "RB",
+    "ELSE",
+    "LB",
+    "RB"
+  ],
+  "results": [
+    {
+      "method": "backtracking",
+      "status": "aceita",
+      "accepted": true,
+      "message": "Caminho completo encontrado.",
+      "events": [
+        {
+          "step": 1,
+          "action": "tentativa",
+          "nonterminal": "Programa",
+          "body": [
+            "Lista"
+          ],
+          "saved": 0
+        },
+        {
+          "step": 2,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [
+            "Comando",
+            "Lista"
+          ],
+          "saved": 0
+        },
+        {
+          "step": 3,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "LP",
+            "Args",
+            "RP",
+            "SEMI"
+          ],
+          "saved": 0
+        },
+        {
+          "step": 4,
+          "action": "falha",
+          "position": 0,
+          "expected": "ID"
+        },
+        {
+          "step": 5,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 0,
+          "restored": 0
+        },
+        {
+          "step": 6,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "ASSIGN",
+            "Expr",
+            "SEMI"
+          ],
+          "saved": 0
+        },
+        {
+          "step": 7,
+          "action": "falha",
+          "position": 0,
+          "expected": "ID"
+        },
+        {
+          "step": 8,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 0,
+          "restored": 0
+        },
+        {
+          "step": 9,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 0
+        },
+        {
+          "step": 10,
+          "action": "consumo",
+          "token": "IF",
+          "lexeme": "if",
+          "position": 0
+        },
+        {
+          "step": 11,
+          "action": "consumo",
+          "token": "LP",
+          "lexeme": "(",
+          "position": 1
+        },
+        {
+          "step": 12,
+          "action": "tentativa",
+          "nonterminal": "Cond",
+          "body": [
+            "Expr",
+            "Rel",
+            "Expr"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 13,
+          "action": "tentativa",
+          "nonterminal": "Expr",
+          "body": [
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 14,
+          "action": "tentativa",
+          "nonterminal": "Termo",
+          "body": [
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 15,
+          "action": "tentativa",
+          "nonterminal": "Fator",
+          "body": [
+            "ID"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 16,
+          "action": "consumo",
+          "token": "ID",
+          "lexeme": "x",
+          "position": 2
+        },
+        {
+          "step": 17,
+          "action": "sucesso_local",
+          "nonterminal": "Fator",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "step": 18,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [
+            "STAR",
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 19,
+          "action": "falha",
+          "position": 3,
+          "expected": "STAR"
+        },
+        {
+          "step": 20,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 21,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [
+            "SLASH",
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 22,
+          "action": "falha",
+          "position": 3,
+          "expected": "SLASH"
+        },
+        {
+          "step": 23,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 24,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [],
+          "saved": 3
+        },
+        {
+          "step": 25,
+          "action": "sucesso_local",
+          "nonterminal": "MaisTermo",
+          "start": 3,
+          "end": 3
+        },
+        {
+          "step": 26,
+          "action": "sucesso_local",
+          "nonterminal": "Termo",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "step": 27,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [
+            "PLUS",
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 28,
+          "action": "falha",
+          "position": 3,
+          "expected": "PLUS"
+        },
+        {
+          "step": 29,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 30,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [
+            "MINUS",
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 31,
+          "action": "falha",
+          "position": 3,
+          "expected": "MINUS"
+        },
+        {
+          "step": 32,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 33,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [],
+          "saved": 3
+        },
+        {
+          "step": 34,
+          "action": "sucesso_local",
+          "nonterminal": "MaisExpr",
+          "start": 3,
+          "end": 3
+        },
+        {
+          "step": 35,
+          "action": "sucesso_local",
+          "nonterminal": "Expr",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "step": 36,
+          "action": "tentativa",
+          "nonterminal": "Rel",
+          "body": [
+            "LT"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 37,
+          "action": "consumo",
+          "token": "LT",
+          "lexeme": "<",
+          "position": 3
+        },
+        {
+          "step": 38,
+          "action": "sucesso_local",
+          "nonterminal": "Rel",
+          "start": 3,
+          "end": 4
+        },
+        {
+          "step": 39,
+          "action": "tentativa",
+          "nonterminal": "Expr",
+          "body": [
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 40,
+          "action": "tentativa",
+          "nonterminal": "Termo",
+          "body": [
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 41,
+          "action": "tentativa",
+          "nonterminal": "Fator",
+          "body": [
+            "ID"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 42,
+          "action": "falha",
+          "position": 4,
+          "expected": "ID"
+        },
+        {
+          "step": 43,
+          "action": "restauracao",
+          "nonterminal": "Fator",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 44,
+          "action": "tentativa",
+          "nonterminal": "Fator",
+          "body": [
+            "NUM"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 45,
+          "action": "consumo",
+          "token": "NUM",
+          "lexeme": "1",
+          "position": 4
+        },
+        {
+          "step": 46,
+          "action": "sucesso_local",
+          "nonterminal": "Fator",
+          "start": 4,
+          "end": 5
+        },
+        {
+          "step": 47,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [
+            "STAR",
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 5
+        },
+        {
+          "step": 48,
+          "action": "falha",
+          "position": 5,
+          "expected": "STAR"
+        },
+        {
+          "step": 49,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 5,
+          "restored": 5
+        },
+        {
+          "step": 50,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [
+            "SLASH",
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 5
+        },
+        {
+          "step": 51,
+          "action": "falha",
+          "position": 5,
+          "expected": "SLASH"
+        },
+        {
+          "step": 52,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 5,
+          "restored": 5
+        },
+        {
+          "step": 53,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [],
+          "saved": 5
+        },
+        {
+          "step": 54,
+          "action": "sucesso_local",
+          "nonterminal": "MaisTermo",
+          "start": 5,
+          "end": 5
+        },
+        {
+          "step": 55,
+          "action": "sucesso_local",
+          "nonterminal": "Termo",
+          "start": 4,
+          "end": 5
+        },
+        {
+          "step": 56,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [
+            "PLUS",
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 5
+        },
+        {
+          "step": 57,
+          "action": "falha",
+          "position": 5,
+          "expected": "PLUS"
+        },
+        {
+          "step": 58,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 5,
+          "restored": 5
+        },
+        {
+          "step": 59,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [
+            "MINUS",
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 5
+        },
+        {
+          "step": 60,
+          "action": "falha",
+          "position": 5,
+          "expected": "MINUS"
+        },
+        {
+          "step": 61,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 5,
+          "restored": 5
+        },
+        {
+          "step": 62,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [],
+          "saved": 5
+        },
+        {
+          "step": 63,
+          "action": "sucesso_local",
+          "nonterminal": "MaisExpr",
+          "start": 5,
+          "end": 5
+        },
+        {
+          "step": 64,
+          "action": "sucesso_local",
+          "nonterminal": "Expr",
+          "start": 4,
+          "end": 5
+        },
+        {
+          "step": 65,
+          "action": "sucesso_local",
+          "nonterminal": "Cond",
+          "start": 2,
+          "end": 5
+        },
+        {
+          "step": 66,
+          "action": "consumo",
+          "token": "RP",
+          "lexeme": ")",
+          "position": 5
+        },
+        {
+          "step": 67,
+          "action": "tentativa",
+          "nonterminal": "Bloco",
+          "body": [
+            "LB",
+            "Lista",
+            "RB"
+          ],
+          "saved": 6
+        },
+        {
+          "step": 68,
+          "action": "consumo",
+          "token": "LB",
+          "lexeme": "{",
+          "position": 6
+        },
+        {
+          "step": 69,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [
+            "Comando",
+            "Lista"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 70,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "LP",
+            "Args",
+            "RP",
+            "SEMI"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 71,
+          "action": "falha",
+          "position": 7,
+          "expected": "ID"
+        },
+        {
+          "step": 72,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 73,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "ASSIGN",
+            "Expr",
+            "SEMI"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 74,
+          "action": "falha",
+          "position": 7,
+          "expected": "ID"
+        },
+        {
+          "step": 75,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 76,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 77,
+          "action": "falha",
+          "position": 7,
+          "expected": "IF"
+        },
+        {
+          "step": 78,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 79,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco",
+            "ELSE",
+            "Bloco"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 80,
+          "action": "falha",
+          "position": 7,
+          "expected": "IF"
+        },
+        {
+          "step": 81,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 82,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "WHILE",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 83,
+          "action": "falha",
+          "position": 7,
+          "expected": "WHILE"
+        },
+        {
+          "step": 84,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 85,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "Bloco"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 86,
+          "action": "tentativa",
+          "nonterminal": "Bloco",
+          "body": [
+            "LB",
+            "Lista",
+            "RB"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 87,
+          "action": "falha",
+          "position": 7,
+          "expected": "LB"
+        },
+        {
+          "step": 88,
+          "action": "restauracao",
+          "nonterminal": "Bloco",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 89,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 90,
+          "action": "restauracao",
+          "nonterminal": "Lista",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 91,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [],
+          "saved": 7
+        },
+        {
+          "step": 92,
+          "action": "sucesso_local",
+          "nonterminal": "Lista",
+          "start": 7,
+          "end": 7
+        },
+        {
+          "step": 93,
+          "action": "consumo",
+          "token": "RB",
+          "lexeme": "}",
+          "position": 7
+        },
+        {
+          "step": 94,
+          "action": "sucesso_local",
+          "nonterminal": "Bloco",
+          "start": 6,
+          "end": 8
+        },
+        {
+          "step": 95,
+          "action": "sucesso_local",
+          "nonterminal": "Comando",
+          "start": 0,
+          "end": 8
+        },
+        {
+          "step": 96,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [
+            "Comando",
+            "Lista"
+          ],
+          "saved": 8
+        },
+        {
+          "step": 97,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "LP",
+            "Args",
+            "RP",
+            "SEMI"
+          ],
+          "saved": 8
+        },
+        {
+          "step": 98,
+          "action": "falha",
+          "position": 8,
+          "expected": "ID"
+        },
+        {
+          "step": 99,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 8,
+          "restored": 8
+        },
+        {
+          "step": 100,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "ASSIGN",
+            "Expr",
+            "SEMI"
+          ],
+          "saved": 8
+        },
+        {
+          "step": 101,
+          "action": "falha",
+          "position": 8,
+          "expected": "ID"
+        },
+        {
+          "step": 102,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 8,
+          "restored": 8
+        },
+        {
+          "step": 103,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 8
+        },
+        {
+          "step": 104,
+          "action": "falha",
+          "position": 8,
+          "expected": "IF"
+        },
+        {
+          "step": 105,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 8,
+          "restored": 8
+        },
+        {
+          "step": 106,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco",
+            "ELSE",
+            "Bloco"
+          ],
+          "saved": 8
+        },
+        {
+          "step": 107,
+          "action": "falha",
+          "position": 8,
+          "expected": "IF"
+        },
+        {
+          "step": 108,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 8,
+          "restored": 8
+        },
+        {
+          "step": 109,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "WHILE",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 8
+        },
+        {
+          "step": 110,
+          "action": "falha",
+          "position": 8,
+          "expected": "WHILE"
+        },
+        {
+          "step": 111,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 8,
+          "restored": 8
+        },
+        {
+          "step": 112,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "Bloco"
+          ],
+          "saved": 8
+        },
+        {
+          "step": 113,
+          "action": "tentativa",
+          "nonterminal": "Bloco",
+          "body": [
+            "LB",
+            "Lista",
+            "RB"
+          ],
+          "saved": 8
+        },
+        {
+          "step": 114,
+          "action": "falha",
+          "position": 8,
+          "expected": "LB"
+        },
+        {
+          "step": 115,
+          "action": "restauracao",
+          "nonterminal": "Bloco",
+          "position_before": 8,
+          "restored": 8
+        },
+        {
+          "step": 116,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 8,
+          "restored": 8
+        },
+        {
+          "step": 117,
+          "action": "restauracao",
+          "nonterminal": "Lista",
+          "position_before": 8,
+          "restored": 8
+        },
+        {
+          "step": 118,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [],
+          "saved": 8
+        },
+        {
+          "step": 119,
+          "action": "sucesso_local",
+          "nonterminal": "Lista",
+          "start": 8,
+          "end": 8
+        },
+        {
+          "step": 120,
+          "action": "sucesso_local",
+          "nonterminal": "Lista",
+          "start": 0,
+          "end": 8
+        },
+        {
+          "step": 121,
+          "action": "sucesso_local",
+          "nonterminal": "Programa",
+          "start": 0,
+          "end": 8
+        },
+        {
+          "step": 122,
+          "action": "falha",
+          "position": 8,
+          "expected": "EOF"
+        },
+        {
+          "step": 123,
+          "action": "retomar_escolhas",
+          "position": 8,
+          "reason": "Sobraram tokens após sucesso local."
+        },
+        {
+          "step": 124,
+          "action": "restauracao",
+          "nonterminal": "Lista",
+          "position_before": 8,
+          "restored": 8
+        },
+        {
+          "step": 125,
+          "action": "retorno_token",
+          "position_before": 8,
+          "restored": 7
+        },
+        {
+          "step": 126,
+          "action": "restauracao",
+          "nonterminal": "Lista",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 127,
+          "action": "retorno_token",
+          "position_before": 7,
+          "restored": 6
+        },
+        {
+          "step": 128,
+          "action": "restauracao",
+          "nonterminal": "Bloco",
+          "position_before": 6,
+          "restored": 6
+        },
+        {
+          "step": 129,
+          "action": "retorno_token",
+          "position_before": 6,
+          "restored": 5
+        },
+        {
+          "step": 130,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 5,
+          "restored": 5
+        },
+        {
+          "step": 131,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 5,
+          "restored": 5
+        },
+        {
+          "step": 132,
+          "action": "retorno_token",
+          "position_before": 5,
+          "restored": 4
+        },
+        {
+          "step": 133,
+          "action": "restauracao",
+          "nonterminal": "Fator",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 134,
+          "action": "tentativa",
+          "nonterminal": "Fator",
+          "body": [
+            "LP",
+            "Expr",
+            "RP"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 135,
+          "action": "falha",
+          "position": 4,
+          "expected": "LP"
+        },
+        {
+          "step": 136,
+          "action": "restauracao",
+          "nonterminal": "Fator",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 137,
+          "action": "restauracao",
+          "nonterminal": "Termo",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 138,
+          "action": "restauracao",
+          "nonterminal": "Expr",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 139,
+          "action": "retorno_token",
+          "position_before": 4,
+          "restored": 3
+        },
+        {
+          "step": 140,
+          "action": "restauracao",
+          "nonterminal": "Rel",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 141,
+          "action": "tentativa",
+          "nonterminal": "Rel",
+          "body": [
+            "LE"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 142,
+          "action": "falha",
+          "position": 3,
+          "expected": "LE"
+        },
+        {
+          "step": 143,
+          "action": "restauracao",
+          "nonterminal": "Rel",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 144,
+          "action": "tentativa",
+          "nonterminal": "Rel",
+          "body": [
+            "GT"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 145,
+          "action": "falha",
+          "position": 3,
+          "expected": "GT"
+        },
+        {
+          "step": 146,
+          "action": "restauracao",
+          "nonterminal": "Rel",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 147,
+          "action": "tentativa",
+          "nonterminal": "Rel",
+          "body": [
+            "GE"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 148,
+          "action": "falha",
+          "position": 3,
+          "expected": "GE"
+        },
+        {
+          "step": 149,
+          "action": "restauracao",
+          "nonterminal": "Rel",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 150,
+          "action": "tentativa",
+          "nonterminal": "Rel",
+          "body": [
+            "EQ"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 151,
+          "action": "falha",
+          "position": 3,
+          "expected": "EQ"
+        },
+        {
+          "step": 152,
+          "action": "restauracao",
+          "nonterminal": "Rel",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 153,
+          "action": "tentativa",
+          "nonterminal": "Rel",
+          "body": [
+            "NE"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 154,
+          "action": "falha",
+          "position": 3,
+          "expected": "NE"
+        },
+        {
+          "step": 155,
+          "action": "restauracao",
+          "nonterminal": "Rel",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 156,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 157,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 158,
+          "action": "retorno_token",
+          "position_before": 3,
+          "restored": 2
+        },
+        {
+          "step": 159,
+          "action": "restauracao",
+          "nonterminal": "Fator",
+          "position_before": 2,
+          "restored": 2
+        },
+        {
+          "step": 160,
+          "action": "tentativa",
+          "nonterminal": "Fator",
+          "body": [
+            "NUM"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 161,
+          "action": "falha",
+          "position": 2,
+          "expected": "NUM"
+        },
+        {
+          "step": 162,
+          "action": "restauracao",
+          "nonterminal": "Fator",
+          "position_before": 2,
+          "restored": 2
+        },
+        {
+          "step": 163,
+          "action": "tentativa",
+          "nonterminal": "Fator",
+          "body": [
+            "LP",
+            "Expr",
+            "RP"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 164,
+          "action": "falha",
+          "position": 2,
+          "expected": "LP"
+        },
+        {
+          "step": 165,
+          "action": "restauracao",
+          "nonterminal": "Fator",
+          "position_before": 2,
+          "restored": 2
+        },
+        {
+          "step": 166,
+          "action": "restauracao",
+          "nonterminal": "Termo",
+          "position_before": 2,
+          "restored": 2
+        },
+        {
+          "step": 167,
+          "action": "restauracao",
+          "nonterminal": "Expr",
+          "position_before": 2,
+          "restored": 2
+        },
+        {
+          "step": 168,
+          "action": "restauracao",
+          "nonterminal": "Cond",
+          "position_before": 2,
+          "restored": 2
+        },
+        {
+          "step": 169,
+          "action": "retorno_token",
+          "position_before": 2,
+          "restored": 1
+        },
+        {
+          "step": 170,
+          "action": "retorno_token",
+          "position_before": 1,
+          "restored": 0
+        },
+        {
+          "step": 171,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 0,
+          "restored": 0
+        },
+        {
+          "step": 172,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco",
+            "ELSE",
+            "Bloco"
+          ],
+          "saved": 0
+        },
+        {
+          "step": 173,
+          "action": "consumo",
+          "token": "IF",
+          "lexeme": "if",
+          "position": 0
+        },
+        {
+          "step": 174,
+          "action": "consumo",
+          "token": "LP",
+          "lexeme": "(",
+          "position": 1
+        },
+        {
+          "step": 175,
+          "action": "tentativa",
+          "nonterminal": "Cond",
+          "body": [
+            "Expr",
+            "Rel",
+            "Expr"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 176,
+          "action": "tentativa",
+          "nonterminal": "Expr",
+          "body": [
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 177,
+          "action": "tentativa",
+          "nonterminal": "Termo",
+          "body": [
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 178,
+          "action": "tentativa",
+          "nonterminal": "Fator",
+          "body": [
+            "ID"
+          ],
+          "saved": 2
+        },
+        {
+          "step": 179,
+          "action": "consumo",
+          "token": "ID",
+          "lexeme": "x",
+          "position": 2
+        },
+        {
+          "step": 180,
+          "action": "sucesso_local",
+          "nonterminal": "Fator",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "step": 181,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [
+            "STAR",
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 182,
+          "action": "falha",
+          "position": 3,
+          "expected": "STAR"
+        },
+        {
+          "step": 183,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 184,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [
+            "SLASH",
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 185,
+          "action": "falha",
+          "position": 3,
+          "expected": "SLASH"
+        },
+        {
+          "step": 186,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 187,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [],
+          "saved": 3
+        },
+        {
+          "step": 188,
+          "action": "sucesso_local",
+          "nonterminal": "MaisTermo",
+          "start": 3,
+          "end": 3
+        },
+        {
+          "step": 189,
+          "action": "sucesso_local",
+          "nonterminal": "Termo",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "step": 190,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [
+            "PLUS",
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 191,
+          "action": "falha",
+          "position": 3,
+          "expected": "PLUS"
+        },
+        {
+          "step": 192,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 193,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [
+            "MINUS",
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 194,
+          "action": "falha",
+          "position": 3,
+          "expected": "MINUS"
+        },
+        {
+          "step": 195,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 3,
+          "restored": 3
+        },
+        {
+          "step": 196,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [],
+          "saved": 3
+        },
+        {
+          "step": 197,
+          "action": "sucesso_local",
+          "nonterminal": "MaisExpr",
+          "start": 3,
+          "end": 3
+        },
+        {
+          "step": 198,
+          "action": "sucesso_local",
+          "nonterminal": "Expr",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "step": 199,
+          "action": "tentativa",
+          "nonterminal": "Rel",
+          "body": [
+            "LT"
+          ],
+          "saved": 3
+        },
+        {
+          "step": 200,
+          "action": "consumo",
+          "token": "LT",
+          "lexeme": "<",
+          "position": 3
+        },
+        {
+          "step": 201,
+          "action": "sucesso_local",
+          "nonterminal": "Rel",
+          "start": 3,
+          "end": 4
+        },
+        {
+          "step": 202,
+          "action": "tentativa",
+          "nonterminal": "Expr",
+          "body": [
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 203,
+          "action": "tentativa",
+          "nonterminal": "Termo",
+          "body": [
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 204,
+          "action": "tentativa",
+          "nonterminal": "Fator",
+          "body": [
+            "ID"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 205,
+          "action": "falha",
+          "position": 4,
+          "expected": "ID"
+        },
+        {
+          "step": 206,
+          "action": "restauracao",
+          "nonterminal": "Fator",
+          "position_before": 4,
+          "restored": 4
+        },
+        {
+          "step": 207,
+          "action": "tentativa",
+          "nonterminal": "Fator",
+          "body": [
+            "NUM"
+          ],
+          "saved": 4
+        },
+        {
+          "step": 208,
+          "action": "consumo",
+          "token": "NUM",
+          "lexeme": "1",
+          "position": 4
+        },
+        {
+          "step": 209,
+          "action": "sucesso_local",
+          "nonterminal": "Fator",
+          "start": 4,
+          "end": 5
+        },
+        {
+          "step": 210,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [
+            "STAR",
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 5
+        },
+        {
+          "step": 211,
+          "action": "falha",
+          "position": 5,
+          "expected": "STAR"
+        },
+        {
+          "step": 212,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 5,
+          "restored": 5
+        },
+        {
+          "step": 213,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [
+            "SLASH",
+            "Fator",
+            "MaisTermo"
+          ],
+          "saved": 5
+        },
+        {
+          "step": 214,
+          "action": "falha",
+          "position": 5,
+          "expected": "SLASH"
+        },
+        {
+          "step": 215,
+          "action": "restauracao",
+          "nonterminal": "MaisTermo",
+          "position_before": 5,
+          "restored": 5
+        },
+        {
+          "step": 216,
+          "action": "tentativa",
+          "nonterminal": "MaisTermo",
+          "body": [],
+          "saved": 5
+        },
+        {
+          "step": 217,
+          "action": "sucesso_local",
+          "nonterminal": "MaisTermo",
+          "start": 5,
+          "end": 5
+        },
+        {
+          "step": 218,
+          "action": "sucesso_local",
+          "nonterminal": "Termo",
+          "start": 4,
+          "end": 5
+        },
+        {
+          "step": 219,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [
+            "PLUS",
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 5
+        },
+        {
+          "step": 220,
+          "action": "falha",
+          "position": 5,
+          "expected": "PLUS"
+        },
+        {
+          "step": 221,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 5,
+          "restored": 5
+        },
+        {
+          "step": 222,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [
+            "MINUS",
+            "Termo",
+            "MaisExpr"
+          ],
+          "saved": 5
+        },
+        {
+          "step": 223,
+          "action": "falha",
+          "position": 5,
+          "expected": "MINUS"
+        },
+        {
+          "step": 224,
+          "action": "restauracao",
+          "nonterminal": "MaisExpr",
+          "position_before": 5,
+          "restored": 5
+        },
+        {
+          "step": 225,
+          "action": "tentativa",
+          "nonterminal": "MaisExpr",
+          "body": [],
+          "saved": 5
+        },
+        {
+          "step": 226,
+          "action": "sucesso_local",
+          "nonterminal": "MaisExpr",
+          "start": 5,
+          "end": 5
+        },
+        {
+          "step": 227,
+          "action": "sucesso_local",
+          "nonterminal": "Expr",
+          "start": 4,
+          "end": 5
+        },
+        {
+          "step": 228,
+          "action": "sucesso_local",
+          "nonterminal": "Cond",
+          "start": 2,
+          "end": 5
+        },
+        {
+          "step": 229,
+          "action": "consumo",
+          "token": "RP",
+          "lexeme": ")",
+          "position": 5
+        },
+        {
+          "step": 230,
+          "action": "tentativa",
+          "nonterminal": "Bloco",
+          "body": [
+            "LB",
+            "Lista",
+            "RB"
+          ],
+          "saved": 6
+        },
+        {
+          "step": 231,
+          "action": "consumo",
+          "token": "LB",
+          "lexeme": "{",
+          "position": 6
+        },
+        {
+          "step": 232,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [
+            "Comando",
+            "Lista"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 233,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "LP",
+            "Args",
+            "RP",
+            "SEMI"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 234,
+          "action": "falha",
+          "position": 7,
+          "expected": "ID"
+        },
+        {
+          "step": 235,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 236,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "ASSIGN",
+            "Expr",
+            "SEMI"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 237,
+          "action": "falha",
+          "position": 7,
+          "expected": "ID"
+        },
+        {
+          "step": 238,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 239,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 240,
+          "action": "falha",
+          "position": 7,
+          "expected": "IF"
+        },
+        {
+          "step": 241,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 242,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco",
+            "ELSE",
+            "Bloco"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 243,
+          "action": "falha",
+          "position": 7,
+          "expected": "IF"
+        },
+        {
+          "step": 244,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 245,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "WHILE",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 246,
+          "action": "falha",
+          "position": 7,
+          "expected": "WHILE"
+        },
+        {
+          "step": 247,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 248,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "Bloco"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 249,
+          "action": "tentativa",
+          "nonterminal": "Bloco",
+          "body": [
+            "LB",
+            "Lista",
+            "RB"
+          ],
+          "saved": 7
+        },
+        {
+          "step": 250,
+          "action": "falha",
+          "position": 7,
+          "expected": "LB"
+        },
+        {
+          "step": 251,
+          "action": "restauracao",
+          "nonterminal": "Bloco",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 252,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 253,
+          "action": "restauracao",
+          "nonterminal": "Lista",
+          "position_before": 7,
+          "restored": 7
+        },
+        {
+          "step": 254,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [],
+          "saved": 7
+        },
+        {
+          "step": 255,
+          "action": "sucesso_local",
+          "nonterminal": "Lista",
+          "start": 7,
+          "end": 7
+        },
+        {
+          "step": 256,
+          "action": "consumo",
+          "token": "RB",
+          "lexeme": "}",
+          "position": 7
+        },
+        {
+          "step": 257,
+          "action": "sucesso_local",
+          "nonterminal": "Bloco",
+          "start": 6,
+          "end": 8
+        },
+        {
+          "step": 258,
+          "action": "consumo",
+          "token": "ELSE",
+          "lexeme": "else",
+          "position": 8
+        },
+        {
+          "step": 259,
+          "action": "tentativa",
+          "nonterminal": "Bloco",
+          "body": [
+            "LB",
+            "Lista",
+            "RB"
+          ],
+          "saved": 9
+        },
+        {
+          "step": 260,
+          "action": "consumo",
+          "token": "LB",
+          "lexeme": "{",
+          "position": 9
+        },
+        {
+          "step": 261,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [
+            "Comando",
+            "Lista"
+          ],
+          "saved": 10
+        },
+        {
+          "step": 262,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "LP",
+            "Args",
+            "RP",
+            "SEMI"
+          ],
+          "saved": 10
+        },
+        {
+          "step": 263,
+          "action": "falha",
+          "position": 10,
+          "expected": "ID"
+        },
+        {
+          "step": 264,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 10,
+          "restored": 10
+        },
+        {
+          "step": 265,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "ASSIGN",
+            "Expr",
+            "SEMI"
+          ],
+          "saved": 10
+        },
+        {
+          "step": 266,
+          "action": "falha",
+          "position": 10,
+          "expected": "ID"
+        },
+        {
+          "step": 267,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 10,
+          "restored": 10
+        },
+        {
+          "step": 268,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 10
+        },
+        {
+          "step": 269,
+          "action": "falha",
+          "position": 10,
+          "expected": "IF"
+        },
+        {
+          "step": 270,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 10,
+          "restored": 10
+        },
+        {
+          "step": 271,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco",
+            "ELSE",
+            "Bloco"
+          ],
+          "saved": 10
+        },
+        {
+          "step": 272,
+          "action": "falha",
+          "position": 10,
+          "expected": "IF"
+        },
+        {
+          "step": 273,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 10,
+          "restored": 10
+        },
+        {
+          "step": 274,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "WHILE",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 10
+        },
+        {
+          "step": 275,
+          "action": "falha",
+          "position": 10,
+          "expected": "WHILE"
+        },
+        {
+          "step": 276,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 10,
+          "restored": 10
+        },
+        {
+          "step": 277,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "Bloco"
+          ],
+          "saved": 10
+        },
+        {
+          "step": 278,
+          "action": "tentativa",
+          "nonterminal": "Bloco",
+          "body": [
+            "LB",
+            "Lista",
+            "RB"
+          ],
+          "saved": 10
+        },
+        {
+          "step": 279,
+          "action": "falha",
+          "position": 10,
+          "expected": "LB"
+        },
+        {
+          "step": 280,
+          "action": "restauracao",
+          "nonterminal": "Bloco",
+          "position_before": 10,
+          "restored": 10
+        },
+        {
+          "step": 281,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 10,
+          "restored": 10
+        },
+        {
+          "step": 282,
+          "action": "restauracao",
+          "nonterminal": "Lista",
+          "position_before": 10,
+          "restored": 10
+        },
+        {
+          "step": 283,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [],
+          "saved": 10
+        },
+        {
+          "step": 284,
+          "action": "sucesso_local",
+          "nonterminal": "Lista",
+          "start": 10,
+          "end": 10
+        },
+        {
+          "step": 285,
+          "action": "consumo",
+          "token": "RB",
+          "lexeme": "}",
+          "position": 10
+        },
+        {
+          "step": 286,
+          "action": "sucesso_local",
+          "nonterminal": "Bloco",
+          "start": 9,
+          "end": 11
+        },
+        {
+          "step": 287,
+          "action": "sucesso_local",
+          "nonterminal": "Comando",
+          "start": 0,
+          "end": 11
+        },
+        {
+          "step": 288,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [
+            "Comando",
+            "Lista"
+          ],
+          "saved": 11
+        },
+        {
+          "step": 289,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "LP",
+            "Args",
+            "RP",
+            "SEMI"
+          ],
+          "saved": 11
+        },
+        {
+          "step": 290,
+          "action": "falha",
+          "position": 11,
+          "expected": "ID"
+        },
+        {
+          "step": 291,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 11,
+          "restored": 11
+        },
+        {
+          "step": 292,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "ID",
+            "ASSIGN",
+            "Expr",
+            "SEMI"
+          ],
+          "saved": 11
+        },
+        {
+          "step": 293,
+          "action": "falha",
+          "position": 11,
+          "expected": "ID"
+        },
+        {
+          "step": 294,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 11,
+          "restored": 11
+        },
+        {
+          "step": 295,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 11
+        },
+        {
+          "step": 296,
+          "action": "falha",
+          "position": 11,
+          "expected": "IF"
+        },
+        {
+          "step": 297,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 11,
+          "restored": 11
+        },
+        {
+          "step": 298,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "IF",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco",
+            "ELSE",
+            "Bloco"
+          ],
+          "saved": 11
+        },
+        {
+          "step": 299,
+          "action": "falha",
+          "position": 11,
+          "expected": "IF"
+        },
+        {
+          "step": 300,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 11,
+          "restored": 11
+        },
+        {
+          "step": 301,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "WHILE",
+            "LP",
+            "Cond",
+            "RP",
+            "Bloco"
+          ],
+          "saved": 11
+        },
+        {
+          "step": 302,
+          "action": "falha",
+          "position": 11,
+          "expected": "WHILE"
+        },
+        {
+          "step": 303,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 11,
+          "restored": 11
+        },
+        {
+          "step": 304,
+          "action": "tentativa",
+          "nonterminal": "Comando",
+          "body": [
+            "Bloco"
+          ],
+          "saved": 11
+        },
+        {
+          "step": 305,
+          "action": "tentativa",
+          "nonterminal": "Bloco",
+          "body": [
+            "LB",
+            "Lista",
+            "RB"
+          ],
+          "saved": 11
+        },
+        {
+          "step": 306,
+          "action": "falha",
+          "position": 11,
+          "expected": "LB"
+        },
+        {
+          "step": 307,
+          "action": "restauracao",
+          "nonterminal": "Bloco",
+          "position_before": 11,
+          "restored": 11
+        },
+        {
+          "step": 308,
+          "action": "restauracao",
+          "nonterminal": "Comando",
+          "position_before": 11,
+          "restored": 11
+        },
+        {
+          "step": 309,
+          "action": "restauracao",
+          "nonterminal": "Lista",
+          "position_before": 11,
+          "restored": 11
+        },
+        {
+          "step": 310,
+          "action": "tentativa",
+          "nonterminal": "Lista",
+          "body": [],
+          "saved": 11
+        },
+        {
+          "step": 311,
+          "action": "sucesso_local",
+          "nonterminal": "Lista",
+          "start": 11,
+          "end": 11
+        },
+        {
+          "step": 312,
+          "action": "sucesso_local",
+          "nonterminal": "Lista",
+          "start": 0,
+          "end": 11
+        },
+        {
+          "step": 313,
+          "action": "sucesso_local",
+          "nonterminal": "Programa",
+          "start": 0,
+          "end": 11
+        },
+        {
+          "step": 314,
+          "action": "aceitacao",
+          "position": 11
+        }
+      ],
+      "event_counts": {
+        "tentativa": 104,
+        "falha": 59,
+        "restauracao": 84,
+        "consumo": 19,
+        "sucesso_local": 38,
+        "retomar_escolhas": 1,
+        "retorno_token": 8,
+        "aceitacao": 1
+      },
+      "trace_truncated": false,
+      "consumed": 11
+    }
+  ],
+  "agreement": true
+}

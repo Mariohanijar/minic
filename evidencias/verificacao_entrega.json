@@ -1,0 +1,174 @@
+{
+  "environment": "Windows, Python 3.12.4",
+  "archive": "MiniC_AV2_Codigo.zip",
+  "zip_integrity": "OK",
+  "isolated_extraction": true,
+  "cli_checks": [
+    {
+      "command": [
+        "python",
+        "main.py",
+        "--help"
+      ],
+      "expected_exit": 0,
+      "obtained_exit": 0,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "main.py",
+        "analisar",
+        "--codigo",
+        "x = 1;",
+        "--passos",
+        "--tabela",
+        "--celula",
+        "1:4"
+      ],
+      "expected_exit": 0,
+      "obtained_exit": 0,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "main.py",
+        "analisar",
+        "--arquivo",
+        "exemplos/programa.mc"
+      ],
+      "expected_exit": 0,
+      "obtained_exit": 0,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "main.py",
+        "analisar",
+        "--arquivo",
+        "exemplos/invalida.mc"
+      ],
+      "expected_exit": 1,
+      "obtained_exit": 1,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "main.py",
+        "analisar",
+        "--arquivo",
+        "exemplos/vazia.mc",
+        "--tabela"
+      ],
+      "expected_exit": 0,
+      "obtained_exit": 0,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "main.py",
+        "analisar",
+        "--tokens",
+        "ID ASSIGN NUM SEMI"
+      ],
+      "expected_exit": 0,
+      "obtained_exit": 0,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "main.py",
+        "analisar",
+        "--tokens",
+        "DESCONHECIDO"
+      ],
+      "expected_exit": 2,
+      "obtained_exit": 2,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "main.py",
+        "analisar",
+        "--codigo",
+        "x=1;",
+        "--celula",
+        "0:2"
+      ],
+      "expected_exit": 2,
+      "obtained_exit": 2,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "main.py",
+        "analisar",
+        "--arquivo",
+        "exemplos/retrocesso_tardio.mc",
+        "--metodo",
+        "backtracking",
+        "--passos"
+      ],
+      "expected_exit": 0,
+      "obtained_exit": 0,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "main.py",
+        "testar",
+        "--saida",
+        "tmp/testes_pacote"
+      ],
+      "expected_exit": 0,
+      "obtained_exit": 0,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "expected_exit": 0,
+      "obtained_exit": 0,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "main.py",
+        "gramaticas",
+        "--saida",
+        "tmp/gramaticas_pacote"
+      ],
+      "expected_exit": 0,
+      "obtained_exit": 0,
+      "passed": true
+    },
+    {
+      "command": [
+        "python",
+        "main.py",
+        "demo",
+        "--saida",
+        "tmp/demo_pacote"
+      ],
+      "expected_exit": 0,
+      "obtained_exit": 0,
+      "passed": true
+    }
+  ]
+}

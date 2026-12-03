@@ -1,0 +1,29 @@
+﻿id,entrada,tokens,esperado,preditivo,backtracking,cyk,passou
+V01,x = 1;,ID ASSIGN NUM SEMI,aceita,aceita,aceita,aceita,True
+V02,"mostrar(x, 2 + 3 * 4);",ID LP ID COMMA NUM PLUS NUM STAR NUM RP SEMI,aceita,aceita,aceita,aceita,True
+V03,if (x < 2) { x = x + 1; },IF LP ID LT NUM RP LB ID ASSIGN ID PLUS NUM SEMI RB,aceita,aceita,aceita,aceita,True
+V04,if (x < 1) {} else {},IF LP ID LT NUM RP LB RB ELSE LB RB,aceita,aceita,aceita,aceita,True
+V05,x = 0; while (x <= 3) { x = x + 1; },ID ASSIGN NUM SEMI WHILE LP ID LE NUM RP LB ID ASSIGN ID PLUS NUM SEMI RB,aceita,aceita,aceita,aceita,True
+V06,,,aceita,aceita,aceita,aceita,True
+V07,mostrar();,ID LP RP SEMI,aceita,aceita,aceita,aceita,True
+V08,x = (9 - 2) * 3 / 7 + 1;,ID ASSIGN LP NUM MINUS NUM RP STAR NUM SLASH NUM PLUS NUM SEMI,aceita,aceita,aceita,aceita,True
+V09,if (a != 0) { if (b >= 2) {} else {} } else {},IF LP ID NE NUM RP LB IF LP ID GE NUM RP LB RB ELSE LB RB RB ELSE LB RB,aceita,aceita,aceita,aceita,True
+V10,"// começo
+{
+ x = 2; // fim
+ mostrar(x);
+}",LB ID ASSIGN NUM SEMI ID LP ID RP SEMI RB,aceita,aceita,aceita,aceita,True
+V11,if (x == 2) {},IF LP ID EQ NUM RP LB RB,aceita,aceita,aceita,aceita,True
+V12,while (x > 2) {},WHILE LP ID GT NUM RP LB RB,aceita,aceita,aceita,aceita,True
+I01,x = ;,ID ASSIGN SEMI,rejeita,rejeita,rejeita,rejeita,True
+I02,x = 1; ),ID ASSIGN NUM SEMI RP,rejeita,rejeita,rejeita,rejeita,True
+I03,x = 1,ID ASSIGN NUM,rejeita,rejeita,rejeita,rejeita,True
+I04,while (x < 2) { x = 1;,WHILE LP ID LT NUM RP LB ID ASSIGN NUM SEMI,rejeita,rejeita,rejeita,rejeita,True
+I05,else {},ELSE LB RB,rejeita,rejeita,rejeita,rejeita,True
+I06,"mostrar(1,);",ID LP NUM COMMA RP SEMI,rejeita,rejeita,rejeita,rejeita,True
+I07,;,SEMI,rejeita,rejeita,rejeita,rejeita,True
+I08,if (x) {},IF LP ID RP LB RB,rejeita,rejeita,rejeita,rejeita,True
+I09,if (x < 2) x = 1;,IF LP ID LT NUM RP ID ASSIGN NUM SEMI,rejeita,rejeita,rejeita,rejeita,True
+I10,if (a < b < c) {},IF LP ID LT ID LT ID RP LB RB,rejeita,rejeita,rejeita,rejeita,True
+I11,x = mostrar();,ID ASSIGN ID LP RP SEMI,rejeita,rejeita,rejeita,rejeita,True
+L01,x = @;,,erro léxico,não executado,não executado,não executado,True

@@ -1,0 +1,328 @@
+
+ENTRADA: 'x = 1;'
+TOKENS (a mesma cadeia para todos): ID ASSIGN NUM SEMI
+  01 ID       'x'          linha 1, coluna 1
+  02 ASSIGN   '='          linha 1, coluna 3
+  03 NUM      '1'          linha 1, coluna 5
+  04 SEMI     ';'          linha 1, coluna 6
+
+PREDITIVO: ACEITA - Toda a cadeia foi reconhecida.
+0001 chamada: function=Programa | position=0 | lookahead=ID
+0002 producao: nonterminal=Programa | body=['Lista'] | position=0
+0003 chamada: function=Lista | position=0 | lookahead=ID
+0004 producao: nonterminal=Lista | body=['Comando', 'Lista'] | position=0
+0005 chamada: function=Comando | position=0 | lookahead=ID
+0006 producao: nonterminal=Comando | body=['ID', 'DepoisID'] | position=0
+0007 consumo: token=ID | lexeme=x | position=0
+0008 chamada: function=DepoisID | position=1 | lookahead=ASSIGN
+0009 producao: nonterminal=DepoisID | body=['ASSIGN', 'Expr', 'SEMI'] | position=1
+0010 consumo: token=ASSIGN | lexeme== | position=1
+0011 chamada: function=Expr | position=2 | lookahead=NUM
+0012 producao: nonterminal=Expr | body=['Termo', 'MaisExpr'] | position=2
+0013 chamada: function=Termo | position=2 | lookahead=NUM
+0014 producao: nonterminal=Termo | body=['Fator', 'MaisTermo'] | position=2
+0015 chamada: function=Fator | position=2 | lookahead=NUM
+0016 producao: nonterminal=Fator | body=['NUM'] | position=2
+0017 consumo: token=NUM | lexeme=1 | position=2
+0018 chamada: function=MaisTermo | position=3 | lookahead=SEMI
+0019 producao: nonterminal=MaisTermo | body=[] | position=3
+0020 chamada: function=MaisExpr | position=3 | lookahead=SEMI
+0021 producao: nonterminal=MaisExpr | body=[] | position=3
+0022 consumo: token=SEMI | lexeme=; | position=3
+0023 chamada: function=Lista | position=4 | lookahead=EOF
+0024 producao: nonterminal=Lista | body=[] | position=4
+0025 aceitacao: position=4
+
+BACKTRACKING: ACEITA - Caminho completo encontrado.
+0001 tentativa: nonterminal=Programa | body=['Lista'] | saved=0
+0002 tentativa: nonterminal=Lista | body=['Comando', 'Lista'] | saved=0
+0003 tentativa: nonterminal=Comando | body=['ID', 'LP', 'Args', 'RP', 'SEMI'] | saved=0
+0004 consumo: token=ID | lexeme=x | position=0
+0005 falha: position=1 | expected=LP
+0006 retorno_token: position_before=1 | restored=0
+0007 restauracao: nonterminal=Comando | position_before=0 | restored=0
+0008 tentativa: nonterminal=Comando | body=['ID', 'ASSIGN', 'Expr', 'SEMI'] | saved=0
+0009 consumo: token=ID | lexeme=x | position=0
+0010 consumo: token=ASSIGN | lexeme== | position=1
+0011 tentativa: nonterminal=Expr | body=['Termo', 'MaisExpr'] | saved=2
+0012 tentativa: nonterminal=Termo | body=['Fator', 'MaisTermo'] | saved=2
+0013 tentativa: nonterminal=Fator | body=['ID'] | saved=2
+0014 falha: position=2 | expected=ID
+0015 restauracao: nonterminal=Fator | position_before=2 | restored=2
+0016 tentativa: nonterminal=Fator | body=['NUM'] | saved=2
+0017 consumo: token=NUM | lexeme=1 | position=2
+0018 sucesso_local: nonterminal=Fator | start=2 | end=3
+0019 tentativa: nonterminal=MaisTermo | body=['STAR', 'Fator', 'MaisTermo'] | saved=3
+0020 falha: position=3 | expected=STAR
+0021 restauracao: nonterminal=MaisTermo | position_before=3 | restored=3
+0022 tentativa: nonterminal=MaisTermo | body=['SLASH', 'Fator', 'MaisTermo'] | saved=3
+0023 falha: position=3 | expected=SLASH
+0024 restauracao: nonterminal=MaisTermo | position_before=3 | restored=3
+0025 tentativa: nonterminal=MaisTermo | body=[] | saved=3
+0026 sucesso_local: nonterminal=MaisTermo | start=3 | end=3
+0027 sucesso_local: nonterminal=Termo | start=2 | end=3
+0028 tentativa: nonterminal=MaisExpr | body=['PLUS', 'Termo', 'MaisExpr'] | saved=3
+0029 falha: position=3 | expected=PLUS
+0030 restauracao: nonterminal=MaisExpr | position_before=3 | restored=3
+0031 tentativa: nonterminal=MaisExpr | body=['MINUS', 'Termo', 'MaisExpr'] | saved=3
+0032 falha: position=3 | expected=MINUS
+0033 restauracao: nonterminal=MaisExpr | position_before=3 | restored=3
+0034 tentativa: nonterminal=MaisExpr | body=[] | saved=3
+0035 sucesso_local: nonterminal=MaisExpr | start=3 | end=3
+0036 sucesso_local: nonterminal=Expr | start=2 | end=3
+0037 consumo: token=SEMI | lexeme=; | position=3
+0038 sucesso_local: nonterminal=Comando | start=0 | end=4
+0039 tentativa: nonterminal=Lista | body=['Comando', 'Lista'] | saved=4
+0040 tentativa: nonterminal=Comando | body=['ID', 'LP', 'Args', 'RP', 'SEMI'] | saved=4
+0041 falha: position=4 | expected=ID
+0042 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0043 tentativa: nonterminal=Comando | body=['ID', 'ASSIGN', 'Expr', 'SEMI'] | saved=4
+0044 falha: position=4 | expected=ID
+0045 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0046 tentativa: nonterminal=Comando | body=['IF', 'LP', 'Cond', 'RP', 'Bloco'] | saved=4
+0047 falha: position=4 | expected=IF
+0048 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0049 tentativa: nonterminal=Comando | body=['IF', 'LP', 'Cond', 'RP', 'Bloco', 'ELSE', 'Bloco'] | saved=4
+0050 falha: position=4 | expected=IF
+0051 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0052 tentativa: nonterminal=Comando | body=['WHILE', 'LP', 'Cond', 'RP', 'Bloco'] | saved=4
+0053 falha: position=4 | expected=WHILE
+0054 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0055 tentativa: nonterminal=Comando | body=['Bloco'] | saved=4
+0056 tentativa: nonterminal=Bloco | body=['LB', 'Lista', 'RB'] | saved=4
+0057 falha: position=4 | expected=LB
+0058 restauracao: nonterminal=Bloco | position_before=4 | restored=4
+0059 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0060 restauracao: nonterminal=Lista | position_before=4 | restored=4
+0061 tentativa: nonterminal=Lista | body=[] | saved=4
+0062 sucesso_local: nonterminal=Lista | start=4 | end=4
+0063 sucesso_local: nonterminal=Lista | start=0 | end=4
+0064 sucesso_local: nonterminal=Programa | start=0 | end=4
+0065 aceitacao: position=4
+
+CYK: ACEITA - S0 presente em T[1,4].
+0001 base: i=1 | j=1 | token=ID | symbols=['Args', 'Expr', 'Fator', 'TOK_ID', 'Termo']
+0002 base: i=2 | j=2 | token=ASSIGN | symbols=['TOK_ASSIGN']
+0003 base: i=3 | j=3 | token=NUM | symbols=['Args', 'Expr', 'Fator', 'Termo']
+0004 base: i=4 | j=4 | token=SEMI | symbols=['TOK_SEMI']
+0005 combinacao: i=1 | j=2 | split=1 | left=['Args', 'Expr', 'Fator', 'TOK_ID', 'Termo'] | right=['TOK_ASSIGN'] | added=[]
+0006 combinacao: i=2 | j=3 | split=2 | left=['TOK_ASSIGN'] | right=['Args', 'Expr', 'Fator', 'Termo'] | added=[]
+0007 combinacao: i=3 | j=4 | split=3 | left=['Args', 'Expr', 'Fator', 'Termo'] | right=['TOK_SEMI'] | added=['BIN_008', 'BIN_034', 'BIN_054']
+0008 combinacao: i=1 | j=3 | split=1 | left=['Args', 'Expr', 'Fator', 'TOK_ID', 'Termo'] | right=[] | added=[]
+0009 combinacao: i=1 | j=3 | split=2 | left=[] | right=['Args', 'Expr', 'Fator', 'Termo'] | added=[]
+0010 combinacao: i=2 | j=4 | split=2 | left=['TOK_ASSIGN'] | right=['BIN_008', 'BIN_034', 'BIN_054'] | added=['BIN_007', 'BIN_033', 'BIN_053']
+0011 combinacao: i=2 | j=4 | split=3 | left=[] | right=['TOK_SEMI'] | added=[]
+0012 combinacao: i=1 | j=4 | split=1 | left=['Args', 'Expr', 'Fator', 'TOK_ID', 'Termo'] | right=['BIN_007', 'BIN_033', 'BIN_053'] | added=['Comando', 'Lista', 'S0']
+0013 combinacao: i=1 | j=4 | split=2 | left=[] | right=['BIN_008', 'BIN_034', 'BIN_054'] | added=[]
+0014 combinacao: i=1 | j=4 | split=3 | left=[] | right=['TOK_SEMI'] | added=[]
+0015 aceitacao: i=1 | j=4 | start=S0
+
+TABELA CYK - T[i,j] cobre do token i ao j, inclusive (posições iniciam em 1).
+T[1,1] = {Args, Expr, Fator, TOK_ID, Termo}
+T[2,2] = {TOK_ASSIGN}
+T[3,3] = {Args, Expr, Fator, Termo}
+T[4,4] = {TOK_SEMI}
+T[1,2] = {}
+T[2,3] = {}
+T[3,4] = {BIN_008, BIN_034, BIN_054}
+T[1,3] = {}
+T[2,4] = {BIN_007, BIN_033, BIN_053}
+T[1,4] = {Comando, Lista, S0}
+
+EXPLICAÇÃO DE T[1,4]
+Comando -> TOK_ID BIN_007; usa T[1, 1] e T[2, 4]; divisão k=1.
+Lista -> TOK_ID BIN_033; usa T[1, 1] e T[2, 4]; divisão k=1.
+S0 -> TOK_ID BIN_053; usa T[1, 1] e T[2, 4]; divisão k=1.
+
+Concordância: sim
+
+ENTRADA: 'x = 1; )'
+TOKENS (a mesma cadeia para todos): ID ASSIGN NUM SEMI RP
+  01 ID       'x'          linha 1, coluna 1
+  02 ASSIGN   '='          linha 1, coluna 3
+  03 NUM      '1'          linha 1, coluna 5
+  04 SEMI     ';'          linha 1, coluna 6
+  05 RP       ')'          linha 1, coluna 8
+
+PREDITIVO: REJEITA - Erro sintático no token 5, linha 1, coluna 8: ')' (RP); esperado: EOF, ID, IF, LB, RB, WHILE.
+0001 chamada: function=Programa | position=0 | lookahead=ID
+0002 producao: nonterminal=Programa | body=['Lista'] | position=0
+0003 chamada: function=Lista | position=0 | lookahead=ID
+0004 producao: nonterminal=Lista | body=['Comando', 'Lista'] | position=0
+0005 chamada: function=Comando | position=0 | lookahead=ID
+0006 producao: nonterminal=Comando | body=['ID', 'DepoisID'] | position=0
+0007 consumo: token=ID | lexeme=x | position=0
+0008 chamada: function=DepoisID | position=1 | lookahead=ASSIGN
+0009 producao: nonterminal=DepoisID | body=['ASSIGN', 'Expr', 'SEMI'] | position=1
+0010 consumo: token=ASSIGN | lexeme== | position=1
+0011 chamada: function=Expr | position=2 | lookahead=NUM
+0012 producao: nonterminal=Expr | body=['Termo', 'MaisExpr'] | position=2
+0013 chamada: function=Termo | position=2 | lookahead=NUM
+0014 producao: nonterminal=Termo | body=['Fator', 'MaisTermo'] | position=2
+0015 chamada: function=Fator | position=2 | lookahead=NUM
+0016 producao: nonterminal=Fator | body=['NUM'] | position=2
+0017 consumo: token=NUM | lexeme=1 | position=2
+0018 chamada: function=MaisTermo | position=3 | lookahead=SEMI
+0019 producao: nonterminal=MaisTermo | body=[] | position=3
+0020 chamada: function=MaisExpr | position=3 | lookahead=SEMI
+0021 producao: nonterminal=MaisExpr | body=[] | position=3
+0022 consumo: token=SEMI | lexeme=; | position=3
+0023 chamada: function=Lista | position=4 | lookahead=RP
+0024 rejeicao: position=4 | reason=Erro sintático no token 5, linha 1, coluna 8: ')' (RP); esperado: EOF, ID, IF, LB, RB, WHILE.
+
+BACKTRACKING: REJEITA - Erro sintático no token 5, linha 1, coluna 8: ')' (RP); esperado: EOF, ID, IF, LB, WHILE.
+0001 tentativa: nonterminal=Programa | body=['Lista'] | saved=0
+0002 tentativa: nonterminal=Lista | body=['Comando', 'Lista'] | saved=0
+0003 tentativa: nonterminal=Comando | body=['ID', 'LP', 'Args', 'RP', 'SEMI'] | saved=0
+0004 consumo: token=ID | lexeme=x | position=0
+0005 falha: position=1 | expected=LP
+0006 retorno_token: position_before=1 | restored=0
+0007 restauracao: nonterminal=Comando | position_before=0 | restored=0
+0008 tentativa: nonterminal=Comando | body=['ID', 'ASSIGN', 'Expr', 'SEMI'] | saved=0
+0009 consumo: token=ID | lexeme=x | position=0
+0010 consumo: token=ASSIGN | lexeme== | position=1
+0011 tentativa: nonterminal=Expr | body=['Termo', 'MaisExpr'] | saved=2
+0012 tentativa: nonterminal=Termo | body=['Fator', 'MaisTermo'] | saved=2
+0013 tentativa: nonterminal=Fator | body=['ID'] | saved=2
+0014 falha: position=2 | expected=ID
+0015 restauracao: nonterminal=Fator | position_before=2 | restored=2
+0016 tentativa: nonterminal=Fator | body=['NUM'] | saved=2
+0017 consumo: token=NUM | lexeme=1 | position=2
+0018 sucesso_local: nonterminal=Fator | start=2 | end=3
+0019 tentativa: nonterminal=MaisTermo | body=['STAR', 'Fator', 'MaisTermo'] | saved=3
+0020 falha: position=3 | expected=STAR
+0021 restauracao: nonterminal=MaisTermo | position_before=3 | restored=3
+0022 tentativa: nonterminal=MaisTermo | body=['SLASH', 'Fator', 'MaisTermo'] | saved=3
+0023 falha: position=3 | expected=SLASH
+0024 restauracao: nonterminal=MaisTermo | position_before=3 | restored=3
+0025 tentativa: nonterminal=MaisTermo | body=[] | saved=3
+0026 sucesso_local: nonterminal=MaisTermo | start=3 | end=3
+0027 sucesso_local: nonterminal=Termo | start=2 | end=3
+0028 tentativa: nonterminal=MaisExpr | body=['PLUS', 'Termo', 'MaisExpr'] | saved=3
+0029 falha: position=3 | expected=PLUS
+0030 restauracao: nonterminal=MaisExpr | position_before=3 | restored=3
+0031 tentativa: nonterminal=MaisExpr | body=['MINUS', 'Termo', 'MaisExpr'] | saved=3
+0032 falha: position=3 | expected=MINUS
+0033 restauracao: nonterminal=MaisExpr | position_before=3 | restored=3
+0034 tentativa: nonterminal=MaisExpr | body=[] | saved=3
+0035 sucesso_local: nonterminal=MaisExpr | start=3 | end=3
+0036 sucesso_local: nonterminal=Expr | start=2 | end=3
+0037 consumo: token=SEMI | lexeme=; | position=3
+0038 sucesso_local: nonterminal=Comando | start=0 | end=4
+0039 tentativa: nonterminal=Lista | body=['Comando', 'Lista'] | saved=4
+0040 tentativa: nonterminal=Comando | body=['ID', 'LP', 'Args', 'RP', 'SEMI'] | saved=4
+0041 falha: position=4 | expected=ID
+0042 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0043 tentativa: nonterminal=Comando | body=['ID', 'ASSIGN', 'Expr', 'SEMI'] | saved=4
+0044 falha: position=4 | expected=ID
+0045 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0046 tentativa: nonterminal=Comando | body=['IF', 'LP', 'Cond', 'RP', 'Bloco'] | saved=4
+0047 falha: position=4 | expected=IF
+0048 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0049 tentativa: nonterminal=Comando | body=['IF', 'LP', 'Cond', 'RP', 'Bloco', 'ELSE', 'Bloco'] | saved=4
+0050 falha: position=4 | expected=IF
+0051 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0052 tentativa: nonterminal=Comando | body=['WHILE', 'LP', 'Cond', 'RP', 'Bloco'] | saved=4
+0053 falha: position=4 | expected=WHILE
+0054 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0055 tentativa: nonterminal=Comando | body=['Bloco'] | saved=4
+0056 tentativa: nonterminal=Bloco | body=['LB', 'Lista', 'RB'] | saved=4
+0057 falha: position=4 | expected=LB
+0058 restauracao: nonterminal=Bloco | position_before=4 | restored=4
+0059 restauracao: nonterminal=Comando | position_before=4 | restored=4
+0060 restauracao: nonterminal=Lista | position_before=4 | restored=4
+0061 tentativa: nonterminal=Lista | body=[] | saved=4
+0062 sucesso_local: nonterminal=Lista | start=4 | end=4
+0063 sucesso_local: nonterminal=Lista | start=0 | end=4
+0064 sucesso_local: nonterminal=Programa | start=0 | end=4
+0065 falha: position=4 | expected=EOF
+0066 retomar_escolhas: position=4 | reason=Sobraram tokens após sucesso local.
+0067 restauracao: nonterminal=Lista | position_before=4 | restored=4
+0068 retorno_token: position_before=4 | restored=3
+0069 restauracao: nonterminal=MaisExpr | position_before=3 | restored=3
+0070 restauracao: nonterminal=MaisTermo | position_before=3 | restored=3
+0071 retorno_token: position_before=3 | restored=2
+0072 restauracao: nonterminal=Fator | position_before=2 | restored=2
+0073 tentativa: nonterminal=Fator | body=['LP', 'Expr', 'RP'] | saved=2
+0074 falha: position=2 | expected=LP
+0075 restauracao: nonterminal=Fator | position_before=2 | restored=2
+0076 restauracao: nonterminal=Termo | position_before=2 | restored=2
+0077 restauracao: nonterminal=Expr | position_before=2 | restored=2
+0078 retorno_token: position_before=2 | restored=1
+0079 retorno_token: position_before=1 | restored=0
+0080 restauracao: nonterminal=Comando | position_before=0 | restored=0
+0081 tentativa: nonterminal=Comando | body=['IF', 'LP', 'Cond', 'RP', 'Bloco'] | saved=0
+0082 falha: position=0 | expected=IF
+0083 restauracao: nonterminal=Comando | position_before=0 | restored=0
+0084 tentativa: nonterminal=Comando | body=['IF', 'LP', 'Cond', 'RP', 'Bloco', 'ELSE', 'Bloco'] | saved=0
+0085 falha: position=0 | expected=IF
+0086 restauracao: nonterminal=Comando | position_before=0 | restored=0
+0087 tentativa: nonterminal=Comando | body=['WHILE', 'LP', 'Cond', 'RP', 'Bloco'] | saved=0
+0088 falha: position=0 | expected=WHILE
+0089 restauracao: nonterminal=Comando | position_before=0 | restored=0
+0090 tentativa: nonterminal=Comando | body=['Bloco'] | saved=0
+0091 tentativa: nonterminal=Bloco | body=['LB', 'Lista', 'RB'] | saved=0
+0092 falha: position=0 | expected=LB
+0093 restauracao: nonterminal=Bloco | position_before=0 | restored=0
+0094 restauracao: nonterminal=Comando | position_before=0 | restored=0
+0095 restauracao: nonterminal=Lista | position_before=0 | restored=0
+0096 tentativa: nonterminal=Lista | body=[] | saved=0
+0097 sucesso_local: nonterminal=Lista | start=0 | end=0
+0098 sucesso_local: nonterminal=Programa | start=0 | end=0
+0099 falha: position=0 | expected=EOF
+0100 retomar_escolhas: position=0 | reason=Sobraram tokens após sucesso local.
+0101 restauracao: nonterminal=Lista | position_before=0 | restored=0
+0102 restauracao: nonterminal=Programa | position_before=0 | restored=0
+0103 rejeicao: reason=Erro sintático no token 5, linha 1, coluna 8: ')' (RP); esperado: EOF, ID, IF, LB, WHILE.
+
+CYK: REJEITA - S0 ausente em T[1,5].
+0001 base: i=1 | j=1 | token=ID | symbols=['Args', 'Expr', 'Fator', 'TOK_ID', 'Termo']
+0002 base: i=2 | j=2 | token=ASSIGN | symbols=['TOK_ASSIGN']
+0003 base: i=3 | j=3 | token=NUM | symbols=['Args', 'Expr', 'Fator', 'Termo']
+0004 base: i=4 | j=4 | token=SEMI | symbols=['TOK_SEMI']
+0005 base: i=5 | j=5 | token=RP | symbols=['TOK_RP']
+0006 combinacao: i=1 | j=2 | split=1 | left=['Args', 'Expr', 'Fator', 'TOK_ID', 'Termo'] | right=['TOK_ASSIGN'] | added=[]
+0007 combinacao: i=2 | j=3 | split=2 | left=['TOK_ASSIGN'] | right=['Args', 'Expr', 'Fator', 'Termo'] | added=[]
+0008 combinacao: i=3 | j=4 | split=3 | left=['Args', 'Expr', 'Fator', 'Termo'] | right=['TOK_SEMI'] | added=['BIN_008', 'BIN_034', 'BIN_054']
+0009 combinacao: i=4 | j=5 | split=4 | left=['TOK_SEMI'] | right=['TOK_RP'] | added=[]
+0010 combinacao: i=1 | j=3 | split=1 | left=['Args', 'Expr', 'Fator', 'TOK_ID', 'Termo'] | right=[] | added=[]
+0011 combinacao: i=1 | j=3 | split=2 | left=[] | right=['Args', 'Expr', 'Fator', 'Termo'] | added=[]
+0012 combinacao: i=2 | j=4 | split=2 | left=['TOK_ASSIGN'] | right=['BIN_008', 'BIN_034', 'BIN_054'] | added=['BIN_007', 'BIN_033', 'BIN_053']
+0013 combinacao: i=2 | j=4 | split=3 | left=[] | right=['TOK_SEMI'] | added=[]
+0014 combinacao: i=3 | j=5 | split=3 | left=['Args', 'Expr', 'Fator', 'Termo'] | right=[] | added=[]
+0015 combinacao: i=3 | j=5 | split=4 | left=['BIN_008', 'BIN_034', 'BIN_054'] | right=['TOK_RP'] | added=[]
+0016 combinacao: i=1 | j=4 | split=1 | left=['Args', 'Expr', 'Fator', 'TOK_ID', 'Termo'] | right=['BIN_007', 'BIN_033', 'BIN_053'] | added=['Comando', 'Lista', 'S0']
+0017 combinacao: i=1 | j=4 | split=2 | left=[] | right=['BIN_008', 'BIN_034', 'BIN_054'] | added=[]
+0018 combinacao: i=1 | j=4 | split=3 | left=[] | right=['TOK_SEMI'] | added=[]
+0019 combinacao: i=2 | j=5 | split=2 | left=['TOK_ASSIGN'] | right=[] | added=[]
+0020 combinacao: i=2 | j=5 | split=3 | left=[] | right=[] | added=[]
+0021 combinacao: i=2 | j=5 | split=4 | left=['BIN_007', 'BIN_033', 'BIN_053'] | right=['TOK_RP'] | added=[]
+0022 combinacao: i=1 | j=5 | split=1 | left=['Args', 'Expr', 'Fator', 'TOK_ID', 'Termo'] | right=[] | added=[]
+0023 combinacao: i=1 | j=5 | split=2 | left=[] | right=[] | added=[]
+0024 combinacao: i=1 | j=5 | split=3 | left=[] | right=[] | added=[]
+0025 combinacao: i=1 | j=5 | split=4 | left=['Comando', 'Lista', 'S0'] | right=['TOK_RP'] | added=[]
+0026 rejeicao: i=1 | j=5 | start=S0
+
+TABELA CYK - T[i,j] cobre do token i ao j, inclusive (posições iniciam em 1).
+T[1,1] = {Args, Expr, Fator, TOK_ID, Termo}
+T[2,2] = {TOK_ASSIGN}
+T[3,3] = {Args, Expr, Fator, Termo}
+T[4,4] = {TOK_SEMI}
+T[5,5] = {TOK_RP}
+T[1,2] = {}
+T[2,3] = {}
+T[3,4] = {BIN_008, BIN_034, BIN_054}
+T[4,5] = {}
+T[1,3] = {}
+T[2,4] = {BIN_007, BIN_033, BIN_053}
+T[3,5] = {}
+T[1,4] = {Comando, Lista, S0}
+T[2,5] = {}
+T[1,5] = {}
+
+EXPLICAÇÃO DE T[1,4]
+Comando -> TOK_ID BIN_007; usa T[1, 1] e T[2, 4]; divisão k=1.
+Lista -> TOK_ID BIN_033; usa T[1, 1] e T[2, 4]; divisão k=1.
+S0 -> TOK_ID BIN_053; usa T[1, 1] e T[2, 4]; divisão k=1.
+
+Concordância: sim

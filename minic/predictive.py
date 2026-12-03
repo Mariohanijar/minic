@@ -1,0 +1,115 @@
+"""Recursivo preditivo: uma função explícita para cada não terminal.
+
+Cada função escolhe pela tabela LL(1) e chama funções/consome terminais.
+FIRST/FOLLOW são calculados pela equipe em grammar.py (base teórica: Cornell).
+"""
+from .grammar import ll1_data
+from .common import Trace, diagnostic
+
+
+class SyntaxFailure(Exception):
+    pass
+
+
+class Predictive:
+    def __init__(self, tokens):
+        self.tokens, self.pos, self.trace = tokens, 0, Trace()
+        self.table = ll1_data()[2]
+
+    def lookahead(self):
+        return self.tokens[self.pos].type if self.pos < len(self.tokens) else 'EOF'
+
+    def choose(self, name):
+        self.trace.add('chamada', function=name, position=self.pos, lookahead=self.lookahead())
+        key = name, self.lookahead()
+        if key not in self.table:
+            expected = {t for a, t in self.table if a == name}
+            raise SyntaxFailure(diagnostic(self.tokens, self.pos, expected))
+        body = self.table[key]
+        self.trace.add('producao', nonterminal=name, body=list(body), position=self.pos)
+        return body
+
+    def eat(self, kind):
+        if self.lookahead() != kind:
+            raise SyntaxFailure(diagnostic(self.tokens, self.pos, {kind}))
+        self.trace.add('consumo', token=kind, lexeme=self.tokens[self.pos].lexeme, position=self.pos)
+        self.pos += 1
+
+    def programa(self):
+        self.choose('Programa'); self.lista()
+
+    def lista(self):
+        if self.choose('Lista'):
+            self.comando(); self.lista()
+
+    def comando(self):
+        body = self.choose('Comando')
+        if body[0] == 'ID':
+            self.eat('ID'); self.depois_id()
+        elif body[0] == 'IF':
+            self.eat('IF'); self.eat('LP'); self.cond(); self.eat('RP'); self.bloco(); self.senao()
+        elif body[0] == 'WHILE':
+            self.eat('WHILE'); self.eat('LP'); self.cond(); self.eat('RP'); self.bloco()
+        else:
+            self.bloco()
+
+    def depois_id(self):
+        if self.choose('DepoisID')[0] == 'LP':
+            self.eat('LP'); self.args(); self.eat('RP'); self.eat('SEMI')
+        else:
+            self.eat('ASSIGN'); self.expr(); self.eat('SEMI')
+
+    def bloco(self):
+        self.choose('Bloco'); self.eat('LB'); self.lista(); self.eat('RB')
+
+    def senao(self):
+        if self.choose('Senao'):
+            self.eat('ELSE'); self.bloco()
+
+    def cond(self):
+        self.choose('Cond'); self.expr(); self.rel(); self.expr()
+
+    def rel(self):
+        self.eat(self.choose('Rel')[0])
+
+    def expr(self):
+        self.choose('Expr'); self.termo(); self.mais_expr()
+
+    def mais_expr(self):
+        body = self.choose('MaisExpr')
+        if body:
+            self.eat(body[0]); self.termo(); self.mais_expr()
+
+    def termo(self):
+        self.choose('Termo'); self.fator(); self.mais_termo()
+
+    def mais_termo(self):
+        body = self.choose('MaisTermo')
+        if body:
+            self.eat(body[0]); self.fator(); self.mais_termo()
+
+    def fator(self):
+        body = self.choose('Fator')
+        if body[0] == 'LP':
+            self.eat('LP'); self.expr(); self.eat('RP')
+        else:
+            self.eat(body[0])
+
+    def args(self):
+        if self.choose('Args'):
+            self.expr(); self.mais_args()
+
+    def mais_args(self):
+        if self.choose('MaisArgs'):
+            self.eat('COMMA'); self.expr(); self.mais_args()
+
+    def run(self):
+        try:
+            self.programa()
+            if self.lookahead() != 'EOF':
+                raise SyntaxFailure(diagnostic(self.tokens, self.pos, {'EOF'}))
+            self.trace.add('aceitacao', position=self.pos)
+            return self.trace.result('preditivo', True, 'Toda a cadeia foi reconhecida.', consumed=self.pos)
+        except SyntaxFailure as error:
+            self.trace.add('rejeicao', position=self.pos, reason=str(error))
+            return self.trace.result('preditivo', False, str(error), consumed=self.pos)

@@ -1,0 +1,11 @@
+Programa -> Lista
+Lista -> Comando Lista | eps
+Comando -> ID LP Args RP SEMI | ID ASSIGN Expr SEMI | IF LP Cond RP Bloco ELSE Bloco | IF LP Cond RP Bloco | WHILE LP Cond RP Bloco | Bloco
+Bloco -> LB Lista RB
+Cond -> Expr Rel Expr
+Rel -> LT | LE | GT | GE | EQ | NE
+Expr -> Expr PLUS Termo | Expr MINUS Termo | Termo
+Termo -> Termo STAR Fator | Termo SLASH Fator | Fator
+Fator -> ID | NUM | LP Expr RP
+Args -> Expr MaisArgs | eps
+MaisArgs -> COMMA Expr MaisArgs | eps
