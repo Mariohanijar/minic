@@ -92,8 +92,9 @@ class TypesAndForTests(unittest.TestCase):
         self.assertEqual(status, 0)
         text = output.getvalue()
         self.assertIn('PREDITIVO: ACEITA', text)
-        self.assertIn('Comando -> FOR LP Inicio SEMI Condicao SEMI Passo RP Bloco', text)
-        self.assertIn('Tipo -> FLOAT', text)
+        self.assertIn('FOR LP Inicio SEMI Condicao', text)
+        self.assertIn('SEMI Passo RP Bloco*', text)
+        self.assertIn('FLOAT*', text)
         self.assertIn('declaracao() -> tipo()', text)
 
 

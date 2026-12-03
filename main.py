@@ -3,7 +3,9 @@ import argparse
 import csv
 import json
 from pathlib import Path
+import shutil
 import sys
+import textwrap
 from minic.service import analyze
 from minic.grammar import REFERENCE, BACKTRACKING, PREDICTIVE, ll1_data, render
 from minic.cnf import language_cnf
@@ -45,23 +47,61 @@ def print_cyk(result, cell=None):
                   (f"; usa T{w['left']} e T{w['right']}; divisão k={w['split']}." if 'split' in w else '; regra terminal.'))
 
 
+def print_terminal_matrix(names, columns, cells):
+    terminal_width = max(40, shutil.get_terminal_size(fallback=(120, 24)).columns)
+    name_width = max(len('Não terminal'), max(map(len, names), default=0))
+    cell_limit = max(1, min(28, terminal_width - name_width - 7))
+    widths = {token: min(cell_limit, max(len(token), max(
+        (len(cells[name, token]) for name in names), default=1))) for token in columns}
+    blocks, block, line_width = [], [], name_width + 4
+    for token in columns:
+        if block and line_width + widths[token] + 3 > terminal_width:
+            blocks.append(block)
+            block, line_width = [], name_width + 4
+        block.append(token)
+        line_width += widths[token] + 3
+    if block:
+        blocks.append(block)
+    for index, block in enumerate(blocks):
+        if len(blocks) > 1:
+            print(f'\nBloco de colunas {index + 1}/{len(blocks)}')
+        sizes = [name_width] + [widths[token] for token in block]
+        border = '+' + '+'.join('-' * (size + 2) for size in sizes) + '+'
+
+        def print_row(values):
+            lines = [textwrap.wrap(value, width=size) or [''] for value, size in zip(values, sizes)]
+            for i in range(max(map(len, lines))):
+                print('| ' + ' | '.join((parts[i] if i < len(parts) else '').ljust(size)
+                                        for parts, size in zip(lines, sizes)) + ' |')
+
+        print(border)
+        print_row(['Não terminal'] + block)
+        print(border)
+        for name in names:
+            print_row([name] + [cells[name, token] for token in block])
+            print(border)
+
+
 def print_predictive_table(result, mode):
     table = ll1_data()[2]
-    if mode == 'completa':
-        keys = sorted(table)
-        title = 'todas as entradas preenchidas'
-    else:
-        keys = list(dict.fromkeys((e['function'], e['lookahead'])
-                                 for e in result['events'] if e['action'] == 'chamada'))
-        title = 'entradas consultadas nesta análise (sem repetir)'
+    used = list(dict.fromkeys((e['function'], e['lookahead'])
+                             for e in result['events'] if e['action'] == 'chamada'))
+    keys = sorted(table) if mode == 'completa' else used
+    names = list(dict.fromkeys(name for name, token in keys))
+    columns = list(dict.fromkeys(token for name, token in keys))
+    title = 'completa' if mode == 'completa' else 'recorte para esta análise'
     print(f'\nTABELA PREDITIVA LL(1) - {title}')
-    print(f'{"Não terminal":<15} | {"Próximo token":<14} | Produção')
-    print('-' * 82)
-    for name, token in keys:
-        body = table.get((name, token))
-        production = 'ERRO: célula vazia' if body is None else f"{name} -> {' '.join(body) or 'eps'}"
-        print(f'{name:<15} | {token:<14} | {production}')
-    print('eps = produção vazia; EOF = fim da entrada; células ausentes indicam erro.')
+    print('Linhas = não terminais; colunas = próximo token; células = lado direito da produção.')
+    cells = {}
+    for name in names:
+        for token in columns:
+            body = table.get((name, token))
+            value = '-' if body is None else ' '.join(body) or 'eps'
+            if (name, token) in used:
+                value = ('ERRO' if body is None else value) + '*'
+            cells[name, token] = value
+    print_terminal_matrix(names, columns, cells)
+    print('* = célula consultada; - = erro; eps = produção vazia; EOF = fim da entrada.')
 
 
 def print_predictive_stack(result, tokens):
