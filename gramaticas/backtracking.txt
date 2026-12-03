@@ -1,13 +1,22 @@
 Programa -> Lista
 Lista -> Comando Lista | eps
-Comando -> ID LP Args RP SEMI | ID ASSIGN Expr SEMI | IF LP Cond RP Bloco | IF LP Cond RP Bloco ELSE Bloco | WHILE LP Cond RP Bloco | Bloco
+Comando -> ID LP Args RP SEMI | ID ASSIGN Expr SEMI | IF LP Cond RP Bloco | IF LP Cond RP Bloco ELSE Bloco | WHILE LP Cond RP Bloco | Bloco | Declaracao SEMI | FOR LP Inicio SEMI Condicao SEMI Passo RP Bloco | ID INC SEMI | ID DEC SEMI
 Bloco -> LB Lista RB
 Cond -> Expr Rel Expr
 Rel -> LT | LE | GT | GE | EQ | NE
 Expr -> Termo MaisExpr
 Termo -> Fator MaisTermo
-Fator -> ID | NUM | LP Expr RP
+Fator -> ID | NUM | LP Expr RP | PLUS Fator | MINUS Fator
 Args -> Expr MaisArgs | eps
 MaisArgs -> COMMA Expr MaisArgs | eps
+Declaracao -> Tipo ID Inicializador Declaradores
+Tipo -> INT | FLOAT
+Inicializador -> ASSIGN Expr | eps
+Declaradores -> COMMA ID Inicializador Declaradores | eps
+Inicio -> Declaracao | Atualizacao | eps
+Condicao -> Cond | eps
+Passo -> Atualizacao | eps
+Atualizacao -> ID Sufixo
+Sufixo -> ASSIGN Expr | INC | DEC
 MaisExpr -> PLUS Termo MaisExpr | MINUS Termo MaisExpr | eps
 MaisTermo -> STAR Fator MaisTermo | SLASH Fator MaisTermo | eps

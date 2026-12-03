@@ -68,14 +68,61 @@ class Predictive:
             self.eat('IF'); self.eat('LP'); self.cond(); self.eat('RP'); self.bloco(); self.senao()
         elif body[0] == 'WHILE':
             self.eat('WHILE'); self.eat('LP'); self.cond(); self.eat('RP'); self.bloco()
+        elif body[0] == 'FOR':
+            self.eat('FOR'); self.eat('LP'); self.inicio(); self.eat('SEMI')
+            self.condicao(); self.eat('SEMI'); self.passo(); self.eat('RP'); self.bloco()
+        elif body[0] == 'Declaracao':
+            self.declaracao(); self.eat('SEMI')
         else:
             self.bloco()
 
     def depois_id(self):
-        if self.choose('DepoisID')[0] == 'LP':
+        body = self.choose('DepoisID')
+        if body[0] == 'LP':
             self.eat('LP'); self.args(); self.eat('RP'); self.eat('SEMI')
-        else:
+        elif body[0] == 'ASSIGN':
             self.eat('ASSIGN'); self.expr(); self.eat('SEMI')
+        else:
+            self.eat(body[0]); self.eat('SEMI')
+
+    def declaracao(self):
+        self.choose('Declaracao'); self.tipo(); self.eat('ID'); self.inicializador(); self.declaradores()
+
+    def tipo(self):
+        self.eat(self.choose('Tipo')[0])
+
+    def inicializador(self):
+        if self.choose('Inicializador'):
+            self.eat('ASSIGN'); self.expr()
+
+    def declaradores(self):
+        if self.choose('Declaradores'):
+            self.eat('COMMA'); self.eat('ID'); self.inicializador(); self.declaradores()
+
+    def inicio(self):
+        body = self.choose('Inicio')
+        if body:
+            if body[0] == 'Declaracao':
+                self.declaracao()
+            else:
+                self.atualizacao()
+
+    def condicao(self):
+        if self.choose('Condicao'):
+            self.cond()
+
+    def passo(self):
+        if self.choose('Passo'):
+            self.atualizacao()
+
+    def atualizacao(self):
+        self.choose('Atualizacao'); self.eat('ID'); self.sufixo()
+
+    def sufixo(self):
+        body = self.choose('Sufixo')
+        self.eat(body[0])
+        if body[0] == 'ASSIGN':
+            self.expr()
 
     def bloco(self):
         self.choose('Bloco'); self.eat('LB'); self.lista(); self.eat('RB')
@@ -110,6 +157,8 @@ class Predictive:
         body = self.choose('Fator')
         if body[0] == 'LP':
             self.eat('LP'); self.expr(); self.eat('RP')
+        elif body[0] in ('PLUS', 'MINUS'):
+            self.eat(body[0]); self.fator()
         else:
             self.eat(body[0])
 

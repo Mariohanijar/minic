@@ -2,14 +2,16 @@
 from dataclasses import asdict, dataclass
 import re
 
-KEYWORDS = {'if': 'IF', 'else': 'ELSE', 'while': 'WHILE'}
+KEYWORDS = {'if': 'IF', 'else': 'ELSE', 'while': 'WHILE', 'for': 'FOR',
+            'int': 'INT', 'float': 'FLOAT'}
 OPERATORS = {'<=': 'LE', '>=': 'GE', '==': 'EQ', '!=': 'NE', '=': 'ASSIGN',
              '<': 'LT', '>': 'GT', '+': 'PLUS', '-': 'MINUS', '*': 'STAR',
              '/': 'SLASH', '(': 'LP', ')': 'RP', '{': 'LB', '}': 'RB',
-             ',': 'COMMA', ';': 'SEMI'}
+             ',': 'COMMA', ';': 'SEMI', '++': 'INC', '--': 'DEC'}
 PATTERN = re.compile(r'(?P<SPACE>\s+)|(?P<COMMENT>//[^\n]*)|'
-                     r'(?P<NUM>[0-9]+)|(?P<ID>[A-Za-z_][A-Za-z_0-9]*)|'
-                     r'(?P<OP><=|>=|==|!=|[=<>+*/(){},;\-])')
+                     r'(?P<NUM>(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)|'
+                     r'(?P<ID>[A-Za-z_][A-Za-z_0-9]*)|'
+                     r'(?P<OP>\+\+|--|<=|>=|==|!=|[=<>+*/(){},;\-])')
 
 
 @dataclass(frozen=True)

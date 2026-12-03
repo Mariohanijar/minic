@@ -14,15 +14,24 @@ def rules(text):
 REFERENCE = rules('''
 Programa -> Lista
 Lista -> Comando Lista | eps
-Comando -> ID LP Args RP SEMI | ID ASSIGN Expr SEMI | IF LP Cond RP Bloco ELSE Bloco | IF LP Cond RP Bloco | WHILE LP Cond RP Bloco | Bloco
+Comando -> ID LP Args RP SEMI | ID ASSIGN Expr SEMI | IF LP Cond RP Bloco ELSE Bloco | IF LP Cond RP Bloco | WHILE LP Cond RP Bloco | Bloco | Declaracao SEMI | FOR LP Inicio SEMI Condicao SEMI Passo RP Bloco | ID INC SEMI | ID DEC SEMI
 Bloco -> LB Lista RB
 Cond -> Expr Rel Expr
 Rel -> LT | LE | GT | GE | EQ | NE
 Expr -> Expr PLUS Termo | Expr MINUS Termo | Termo
 Termo -> Termo STAR Fator | Termo SLASH Fator | Fator
-Fator -> ID | NUM | LP Expr RP
+Fator -> ID | NUM | LP Expr RP | PLUS Fator | MINUS Fator
 Args -> Expr MaisArgs | eps
 MaisArgs -> COMMA Expr MaisArgs | eps
+Declaracao -> Tipo ID Inicializador Declaradores
+Tipo -> INT | FLOAT
+Inicializador -> ASSIGN Expr | eps
+Declaradores -> COMMA ID Inicializador Declaradores | eps
+Inicio -> Declaracao | Atualizacao | eps
+Condicao -> Cond | eps
+Passo -> Atualizacao | eps
+Atualizacao -> ID Sufixo
+Sufixo -> ASSIGN Expr | INC | DEC
 ''')
 
 BACKTRACKING = {a: list(b) for a, b in REFERENCE.items()}
@@ -38,8 +47,8 @@ BACKTRACKING['Comando'][2:4] = list(reversed(BACKTRACKING['Comando'][2:4]))
 
 PREDICTIVE = {a: list(b) for a, b in BACKTRACKING.items()}
 PREDICTIVE.update(rules('''
-Comando -> ID DepoisID | IF LP Cond RP Bloco Senao | WHILE LP Cond RP Bloco | Bloco
-DepoisID -> LP Args RP SEMI | ASSIGN Expr SEMI
+Comando -> ID DepoisID | IF LP Cond RP Bloco Senao | WHILE LP Cond RP Bloco | FOR LP Inicio SEMI Condicao SEMI Passo RP Bloco | Declaracao SEMI | Bloco
+DepoisID -> LP Args RP SEMI | ASSIGN Expr SEMI | INC SEMI | DEC SEMI
 Senao -> ELSE Bloco | eps
 '''))
 

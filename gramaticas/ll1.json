@@ -1,22 +1,31 @@
 {
   "first": {
     "Programa": [
+      "FLOAT",
+      "FOR",
       "ID",
       "IF",
+      "INT",
       "LB",
       "WHILE",
       "eps"
     ],
     "Lista": [
+      "FLOAT",
+      "FOR",
       "ID",
       "IF",
+      "INT",
       "LB",
       "WHILE",
       "eps"
     ],
     "Comando": [
+      "FLOAT",
+      "FOR",
       "ID",
       "IF",
+      "INT",
       "LB",
       "WHILE"
     ],
@@ -26,7 +35,9 @@
     "Cond": [
       "ID",
       "LP",
-      "NUM"
+      "MINUS",
+      "NUM",
+      "PLUS"
     ],
     "Rel": [
       "EQ",
@@ -39,27 +50,77 @@
     "Expr": [
       "ID",
       "LP",
-      "NUM"
+      "MINUS",
+      "NUM",
+      "PLUS"
     ],
     "Termo": [
       "ID",
       "LP",
-      "NUM"
+      "MINUS",
+      "NUM",
+      "PLUS"
     ],
     "Fator": [
       "ID",
       "LP",
-      "NUM"
+      "MINUS",
+      "NUM",
+      "PLUS"
     ],
     "Args": [
       "ID",
       "LP",
+      "MINUS",
       "NUM",
+      "PLUS",
       "eps"
     ],
     "MaisArgs": [
       "COMMA",
       "eps"
+    ],
+    "Declaracao": [
+      "FLOAT",
+      "INT"
+    ],
+    "Tipo": [
+      "FLOAT",
+      "INT"
+    ],
+    "Inicializador": [
+      "ASSIGN",
+      "eps"
+    ],
+    "Declaradores": [
+      "COMMA",
+      "eps"
+    ],
+    "Inicio": [
+      "FLOAT",
+      "ID",
+      "INT",
+      "eps"
+    ],
+    "Condicao": [
+      "ID",
+      "LP",
+      "MINUS",
+      "NUM",
+      "PLUS",
+      "eps"
+    ],
+    "Passo": [
+      "ID",
+      "eps"
+    ],
+    "Atualizacao": [
+      "ID"
+    ],
+    "Sufixo": [
+      "ASSIGN",
+      "DEC",
+      "INC"
     ],
     "MaisExpr": [
       "MINUS",
@@ -73,6 +134,8 @@
     ],
     "DepoisID": [
       "ASSIGN",
+      "DEC",
+      "INC",
       "LP"
     ],
     "Senao": [
@@ -90,8 +153,11 @@
     ],
     "Comando": [
       "EOF",
+      "FLOAT",
+      "FOR",
       "ID",
       "IF",
+      "INT",
       "LB",
       "RB",
       "WHILE"
@@ -99,19 +165,25 @@
     "Bloco": [
       "ELSE",
       "EOF",
+      "FLOAT",
+      "FOR",
       "ID",
       "IF",
+      "INT",
       "LB",
       "RB",
       "WHILE"
     ],
     "Cond": [
-      "RP"
+      "RP",
+      "SEMI"
     ],
     "Rel": [
       "ID",
       "LP",
-      "NUM"
+      "MINUS",
+      "NUM",
+      "PLUS"
     ],
     "Expr": [
       "COMMA",
@@ -158,6 +230,36 @@
     "MaisArgs": [
       "RP"
     ],
+    "Declaracao": [
+      "SEMI"
+    ],
+    "Tipo": [
+      "ID"
+    ],
+    "Inicializador": [
+      "COMMA",
+      "SEMI"
+    ],
+    "Declaradores": [
+      "SEMI"
+    ],
+    "Inicio": [
+      "SEMI"
+    ],
+    "Condicao": [
+      "SEMI"
+    ],
+    "Passo": [
+      "RP"
+    ],
+    "Atualizacao": [
+      "RP",
+      "SEMI"
+    ],
+    "Sufixo": [
+      "RP",
+      "SEMI"
+    ],
     "MaisExpr": [
       "COMMA",
       "EQ",
@@ -184,16 +286,22 @@
     ],
     "DepoisID": [
       "EOF",
+      "FLOAT",
+      "FOR",
       "ID",
       "IF",
+      "INT",
       "LB",
       "RB",
       "WHILE"
     ],
     "Senao": [
       "EOF",
+      "FLOAT",
+      "FOR",
       "ID",
       "IF",
+      "INT",
       "LB",
       "RB",
       "WHILE"
@@ -218,7 +326,23 @@
     },
     {
       "nonterminal": "Args",
+      "lookahead": "MINUS",
+      "body": [
+        "Expr",
+        "MaisArgs"
+      ]
+    },
+    {
+      "nonterminal": "Args",
       "lookahead": "NUM",
+      "body": [
+        "Expr",
+        "MaisArgs"
+      ]
+    },
+    {
+      "nonterminal": "Args",
+      "lookahead": "PLUS",
       "body": [
         "Expr",
         "MaisArgs"
@@ -230,12 +354,43 @@
       "body": []
     },
     {
+      "nonterminal": "Atualizacao",
+      "lookahead": "ID",
+      "body": [
+        "ID",
+        "Sufixo"
+      ]
+    },
+    {
       "nonterminal": "Bloco",
       "lookahead": "LB",
       "body": [
         "LB",
         "Lista",
         "RB"
+      ]
+    },
+    {
+      "nonterminal": "Comando",
+      "lookahead": "FLOAT",
+      "body": [
+        "Declaracao",
+        "SEMI"
+      ]
+    },
+    {
+      "nonterminal": "Comando",
+      "lookahead": "FOR",
+      "body": [
+        "FOR",
+        "LP",
+        "Inicio",
+        "SEMI",
+        "Condicao",
+        "SEMI",
+        "Passo",
+        "RP",
+        "Bloco"
       ]
     },
     {
@@ -256,6 +411,14 @@
         "RP",
         "Bloco",
         "Senao"
+      ]
+    },
+    {
+      "nonterminal": "Comando",
+      "lookahead": "INT",
+      "body": [
+        "Declaracao",
+        "SEMI"
       ]
     },
     {
@@ -296,6 +459,15 @@
     },
     {
       "nonterminal": "Cond",
+      "lookahead": "MINUS",
+      "body": [
+        "Expr",
+        "Rel",
+        "Expr"
+      ]
+    },
+    {
+      "nonterminal": "Cond",
       "lookahead": "NUM",
       "body": [
         "Expr",
@@ -304,11 +476,111 @@
       ]
     },
     {
+      "nonterminal": "Cond",
+      "lookahead": "PLUS",
+      "body": [
+        "Expr",
+        "Rel",
+        "Expr"
+      ]
+    },
+    {
+      "nonterminal": "Condicao",
+      "lookahead": "ID",
+      "body": [
+        "Cond"
+      ]
+    },
+    {
+      "nonterminal": "Condicao",
+      "lookahead": "LP",
+      "body": [
+        "Cond"
+      ]
+    },
+    {
+      "nonterminal": "Condicao",
+      "lookahead": "MINUS",
+      "body": [
+        "Cond"
+      ]
+    },
+    {
+      "nonterminal": "Condicao",
+      "lookahead": "NUM",
+      "body": [
+        "Cond"
+      ]
+    },
+    {
+      "nonterminal": "Condicao",
+      "lookahead": "PLUS",
+      "body": [
+        "Cond"
+      ]
+    },
+    {
+      "nonterminal": "Condicao",
+      "lookahead": "SEMI",
+      "body": []
+    },
+    {
+      "nonterminal": "Declaracao",
+      "lookahead": "FLOAT",
+      "body": [
+        "Tipo",
+        "ID",
+        "Inicializador",
+        "Declaradores"
+      ]
+    },
+    {
+      "nonterminal": "Declaracao",
+      "lookahead": "INT",
+      "body": [
+        "Tipo",
+        "ID",
+        "Inicializador",
+        "Declaradores"
+      ]
+    },
+    {
+      "nonterminal": "Declaradores",
+      "lookahead": "COMMA",
+      "body": [
+        "COMMA",
+        "ID",
+        "Inicializador",
+        "Declaradores"
+      ]
+    },
+    {
+      "nonterminal": "Declaradores",
+      "lookahead": "SEMI",
+      "body": []
+    },
+    {
       "nonterminal": "DepoisID",
       "lookahead": "ASSIGN",
       "body": [
         "ASSIGN",
         "Expr",
+        "SEMI"
+      ]
+    },
+    {
+      "nonterminal": "DepoisID",
+      "lookahead": "DEC",
+      "body": [
+        "DEC",
+        "SEMI"
+      ]
+    },
+    {
+      "nonterminal": "DepoisID",
+      "lookahead": "INC",
+      "body": [
+        "INC",
         "SEMI"
       ]
     },
@@ -340,7 +612,23 @@
     },
     {
       "nonterminal": "Expr",
+      "lookahead": "MINUS",
+      "body": [
+        "Termo",
+        "MaisExpr"
+      ]
+    },
+    {
+      "nonterminal": "Expr",
       "lookahead": "NUM",
+      "body": [
+        "Termo",
+        "MaisExpr"
+      ]
+    },
+    {
+      "nonterminal": "Expr",
+      "lookahead": "PLUS",
       "body": [
         "Termo",
         "MaisExpr"
@@ -364,15 +652,91 @@
     },
     {
       "nonterminal": "Fator",
+      "lookahead": "MINUS",
+      "body": [
+        "MINUS",
+        "Fator"
+      ]
+    },
+    {
+      "nonterminal": "Fator",
       "lookahead": "NUM",
       "body": [
         "NUM"
       ]
     },
     {
+      "nonterminal": "Fator",
+      "lookahead": "PLUS",
+      "body": [
+        "PLUS",
+        "Fator"
+      ]
+    },
+    {
+      "nonterminal": "Inicializador",
+      "lookahead": "ASSIGN",
+      "body": [
+        "ASSIGN",
+        "Expr"
+      ]
+    },
+    {
+      "nonterminal": "Inicializador",
+      "lookahead": "COMMA",
+      "body": []
+    },
+    {
+      "nonterminal": "Inicializador",
+      "lookahead": "SEMI",
+      "body": []
+    },
+    {
+      "nonterminal": "Inicio",
+      "lookahead": "FLOAT",
+      "body": [
+        "Declaracao"
+      ]
+    },
+    {
+      "nonterminal": "Inicio",
+      "lookahead": "ID",
+      "body": [
+        "Atualizacao"
+      ]
+    },
+    {
+      "nonterminal": "Inicio",
+      "lookahead": "INT",
+      "body": [
+        "Declaracao"
+      ]
+    },
+    {
+      "nonterminal": "Inicio",
+      "lookahead": "SEMI",
+      "body": []
+    },
+    {
       "nonterminal": "Lista",
       "lookahead": "EOF",
       "body": []
+    },
+    {
+      "nonterminal": "Lista",
+      "lookahead": "FLOAT",
+      "body": [
+        "Comando",
+        "Lista"
+      ]
+    },
+    {
+      "nonterminal": "Lista",
+      "lookahead": "FOR",
+      "body": [
+        "Comando",
+        "Lista"
+      ]
     },
     {
       "nonterminal": "Lista",
@@ -385,6 +749,14 @@
     {
       "nonterminal": "Lista",
       "lookahead": "IF",
+      "body": [
+        "Comando",
+        "Lista"
+      ]
+    },
+    {
+      "nonterminal": "Lista",
+      "lookahead": "INT",
       "body": [
         "Comando",
         "Lista"
@@ -562,8 +934,34 @@
       ]
     },
     {
+      "nonterminal": "Passo",
+      "lookahead": "ID",
+      "body": [
+        "Atualizacao"
+      ]
+    },
+    {
+      "nonterminal": "Passo",
+      "lookahead": "RP",
+      "body": []
+    },
+    {
       "nonterminal": "Programa",
       "lookahead": "EOF",
+      "body": [
+        "Lista"
+      ]
+    },
+    {
+      "nonterminal": "Programa",
+      "lookahead": "FLOAT",
+      "body": [
+        "Lista"
+      ]
+    },
+    {
+      "nonterminal": "Programa",
+      "lookahead": "FOR",
       "body": [
         "Lista"
       ]
@@ -578,6 +976,13 @@
     {
       "nonterminal": "Programa",
       "lookahead": "IF",
+      "body": [
+        "Lista"
+      ]
+    },
+    {
+      "nonterminal": "Programa",
+      "lookahead": "INT",
       "body": [
         "Lista"
       ]
@@ -653,12 +1058,27 @@
     },
     {
       "nonterminal": "Senao",
+      "lookahead": "FLOAT",
+      "body": []
+    },
+    {
+      "nonterminal": "Senao",
+      "lookahead": "FOR",
+      "body": []
+    },
+    {
+      "nonterminal": "Senao",
       "lookahead": "ID",
       "body": []
     },
     {
       "nonterminal": "Senao",
       "lookahead": "IF",
+      "body": []
+    },
+    {
+      "nonterminal": "Senao",
+      "lookahead": "INT",
       "body": []
     },
     {
@@ -675,6 +1095,28 @@
       "nonterminal": "Senao",
       "lookahead": "WHILE",
       "body": []
+    },
+    {
+      "nonterminal": "Sufixo",
+      "lookahead": "ASSIGN",
+      "body": [
+        "ASSIGN",
+        "Expr"
+      ]
+    },
+    {
+      "nonterminal": "Sufixo",
+      "lookahead": "DEC",
+      "body": [
+        "DEC"
+      ]
+    },
+    {
+      "nonterminal": "Sufixo",
+      "lookahead": "INC",
+      "body": [
+        "INC"
+      ]
     },
     {
       "nonterminal": "Termo",
@@ -694,10 +1136,40 @@
     },
     {
       "nonterminal": "Termo",
+      "lookahead": "MINUS",
+      "body": [
+        "Fator",
+        "MaisTermo"
+      ]
+    },
+    {
+      "nonterminal": "Termo",
       "lookahead": "NUM",
       "body": [
         "Fator",
         "MaisTermo"
+      ]
+    },
+    {
+      "nonterminal": "Termo",
+      "lookahead": "PLUS",
+      "body": [
+        "Fator",
+        "MaisTermo"
+      ]
+    },
+    {
+      "nonterminal": "Tipo",
+      "lookahead": "FLOAT",
+      "body": [
+        "FLOAT"
+      ]
+    },
+    {
+      "nonterminal": "Tipo",
+      "lookahead": "INT",
+      "body": [
+        "INT"
       ]
     }
   ]
