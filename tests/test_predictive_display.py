@@ -97,7 +97,7 @@ class PredictiveDisplayTests(unittest.TestCase):
         self.assertEqual(result['events'][-1]['stack'], ['run()'])
         status, output = self.run_cli('x=1;', '--pilha')
         self.assertEqual(status, 0)
-        self.assertIn('expr() -> termo() -> fator()', output)
+        self.assertIn('expr() -> termo() -> fator()', ' '.join(output.split()))
         self.assertIn('próximo: NUM', output)
 
     def test_display_preserves_rejection_and_reports_missing_cell(self):
@@ -108,6 +108,22 @@ class PredictiveDisplayTests(unittest.TestCase):
                 self.assertIn('PREDITIVO: REJEITA', output)
                 self.assertTrue(any('ERRO*' in row.values() for row in self.read_csv()))
                 self.assertIn('REJEICAO', output)
+
+    def test_stack_merges_all_events_without_duplicate_steps(self):
+        status, output = self.run_cli('x=2;', '--pilha', '--passos')
+        self.assertEqual(status, 0)
+        self.assertIn('PRODUÇÃO -> DepoisID -> ASSIGN Expr SEMI', output)
+        self.assertIn("CONSUMO -> NUM '2' -> avança para posição 3", output)
+        self.assertIn('PRODUÇÃO -> MaisExpr -> eps', output)
+        lines = [line for line in output.splitlines() if line[:4].isdigit()]
+        self.assertEqual([int(line[:4]) for line in lines], list(range(1, 26)))
+        self.assertNotIn('body=[', output)
+
+    def test_stack_alone_includes_consumption_and_rejection_reason(self):
+        status, output = self.run_cli('x=;', '--pilha')
+        self.assertEqual(status, 1)
+        self.assertIn("CONSUMO -> ID 'x'", output)
+        self.assertIn('REJEICAO -> Erro sintático', output)
 
     def test_default_trace_and_lexical_errors(self):
         result = analyze('x=1;', ('preditivo',))['results'][0]

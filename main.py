@@ -2,6 +2,8 @@
 import argparse
 import csv
 import json
+import shutil
+import textwrap
 from pathlib import Path
 import sys
 from minic.service import analyze
@@ -71,17 +73,30 @@ def export_predictive_table(result, output):
 
 def print_predictive_stack(result, tokens):
     print('\nPILHA DE CHAMADAS LL(1) - funções do analisador; base -> topo')
-    print('Fotografias ao entrar nos não terminais. Retornar não retrocede tokens.')
+    print('Fluxo completo: chamadas, produções e consumo. Retornar não retrocede tokens.')
+    print('Próximo = token ainda não consumido no momento do evento; eps = produção vazia.')
+    width = max(40, min(shutil.get_terminal_size().columns, 110) - 2)
     for event in result['events']:
         action = event['action']
-        if action not in ('chamada', 'aceitacao', 'rejeicao'):
-            continue
         position = event['position']
         next_token = (f"{tokens[position]['type']} {tokens[position]['lexeme']!r}"
                       if position < len(tokens) else 'EOF')
-        label = f"analisar {event['function']}" if action == 'chamada' else action.upper()
+        if action == 'chamada':
+            label = f"CHAMADA -> analisar {event['function']}"
+        elif action == 'producao':
+            body = ' '.join(event['body']) or 'eps'
+            label = f"PRODUÇÃO -> {event['nonterminal']} -> {body}"
+        elif action == 'consumo':
+            label = f"CONSUMO -> {event['token']} {event['lexeme']!r} -> avança para posição {position + 1}"
+        elif action == 'rejeicao':
+            label = f"REJEICAO -> {event['reason']}"
+        else:
+            label = action.upper()
         print(f"{event['step']:04d} | próximo: {next_token} | {label}")
-        print('  ' + ' -> '.join(event['stack']))
+        chain = ' -> '.join(event['stack'])
+        print(textwrap.fill(chain, width=width, initial_indent='  ',
+                            subsequent_indent='    ', break_long_words=False,
+                            break_on_hyphens=False))
 
 
 def print_analysis(data, steps=False, table=False, cell=None, predictive_table=None,
@@ -101,7 +116,7 @@ def print_analysis(data, steps=False, table=False, cell=None, predictive_table=N
             print('[OK] caminho aceito; [X CORTADO] alternativa descartada; [VOLTOU] consumo desfeito.')
             print('Os ramos mostram a busca, incluindo falhas; posições de tokens começam em 0.')
             print(render_search_tree(result['search_tree'], color=color))
-        if steps:
+        if steps and not (stack and result['method'] == 'preditivo'):
             print_events(result['events'])
             if result['trace_truncated']:
                 print('Exibição de passos limitada; contagens e decisão usam a execução completa.')
@@ -114,7 +129,7 @@ def print_analysis(data, steps=False, table=False, cell=None, predictive_table=N
                 print('* = célula consultada; - = erro; eps = produção vazia; EOF = fim da entrada.')
             if stack:
                 print_predictive_stack(result, data['tokens'])
-            if (predictive_table or stack) and not steps and result['trace_truncated']:
+            if (predictive_table or stack) and (not steps or stack) and result['trace_truncated']:
                 print('Exibição limitada aos eventos registrados; a decisão usa a execução completa.')
     print('\nConcordância:', 'sim' if data['agreement'] is True else 'inconclusiva' if data['agreement'] is None else 'NÃO')
 
@@ -170,7 +185,7 @@ def main(argv=None):
     a.add_argument('--tabela-preditiva', nargs='?', const='completa', choices=('completa',),
                    help='Salvar sempre a tabela LL(1) completa em arquivos/tabela_ll1.csv. Seleciona o preditivo por padrão.')
     a.add_argument('--csv', type=Path, help='Escolher outro caminho para o CSV da tabela LL(1) completa. Seleciona o preditivo por padrão.')
-    a.add_argument('--pilha', action='store_true', help='Mostrar a pilha real de chamadas do preditivo (base -> topo). Seleciona o preditivo por padrão.')
+    a.add_argument('--pilha', action='store_true', help='Mostrar chamadas, produções e consumos junto à pilha real do preditivo (base -> topo), sem duplicar --passos. Seleciona o preditivo por padrão.')
     a.add_argument('--arvore', action='store_true', help='Mostrar nós, expansões e caminhos cortados do backtracking. Seleciona backtracking por padrão.')
     a.add_argument('--limite-nos', type=int, default=600, help='Limitar apenas a exibição da árvore (padrão: 600 nós).')
     a.add_argument('--sem-cor', action='store_true', help='Mostrar a árvore sem cores nem efeito riscado.')

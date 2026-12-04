@@ -67,7 +67,7 @@ fim dos descendentes e não faz parte dos tokens enviados ao CYK.
 ## 3. Executar um método por vez
 
 ```powershell
-python main.py analisar --codigo "x = 1;" --metodo preditivo --passos
+python main.py analisar --codigo "x = 1;" --metodo preditivo --pilha
 python main.py analisar --codigo "x = 1;" --metodo backtracking --passos
 python main.py analisar --codigo "x = 1;" --metodo cyk --tabela --celula 1:4
 ```
